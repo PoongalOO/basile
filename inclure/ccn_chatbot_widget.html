@@ -1,0 +1,32 @@
+[(#AUTORISER{utiliser,ccnchatbot}|oui)
+<div id="ccn-chatbot" class="ccn-chatbot" data-endpoint="[(#URL_ACTION_AUTEUR{ccn_chatbot_question,''}|attribut_html)]" data-label-sources="<:ccn_chatbot:label_sources|attribut_html:>">
+	<section id="ccn-chatbot-panel" class="ccn-chatbot__panel" hidden>
+		<header class="ccn-chatbot__header">
+			<strong><:ccn_chatbot:widget_titre:></strong>
+			<button class="ccn-chatbot__close" type="button" aria-label="<:ccn_chatbot:fermer|attribut_html:>">&times;</button>
+		</header>
+		<div class="ccn-chatbot__messages" role="log" aria-live="polite">
+			<p class="ccn-chatbot__message ccn-chatbot__message--bot"><:ccn_chatbot:message_accueil:></p>
+		</div>
+		<form class="ccn-chatbot__form">
+			<label class="ccn-chatbot__label" for="ccn-chatbot-question"><:ccn_chatbot:label_question:></label>
+			<textarea id="ccn-chatbot-question" class="ccn-chatbot__question" name="question" rows="3" maxlength="1000" required="required"></textarea>
+			<button class="ccn-chatbot__submit" type="submit"><:ccn_chatbot:bouton_envoyer:></button>
+		</form>
+	</section>
+	<button class="ccn-chatbot__toggle" type="button" aria-expanded="false" aria-controls="ccn-chatbot-panel" aria-label="<:ccn_chatbot:widget_titre:>">
+		<svg class="ccn-chatbot__toggle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+			<circle cx="18" cy="3" r="2" fill="white"/>
+			<rect x="17" y="4.5" width="2" height="5" rx="1" fill="white"/>
+			<rect x="5" y="9" width="26" height="20" rx="5" fill="white"/>
+			<circle cx="13" cy="18" r="3.5" fill="#123c69"/>
+			<circle cx="23" cy="18" r="3.5" fill="#123c69"/>
+			<circle cx="14.2" cy="16.8" r="1.2" fill="white"/>
+			<circle cx="24.2" cy="16.8" r="1.2" fill="white"/>
+			<path d="M13 24 Q18 27.5 23 24" stroke="#123c69" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+			<rect x="2" y="14" width="3" height="8" rx="1.5" fill="white" opacity="0.8"/>
+			<rect x="31" y="14" width="3" height="8" rx="1.5" fill="white" opacity="0.8"/>
+		</svg>
+	</button>
+</div>
+]

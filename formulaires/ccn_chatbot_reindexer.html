@@ -1,0 +1,19 @@
+<div class="formulaire_spip formulaire_ccn_chatbot_reindexer">
+	[<div class="reponse_formulaire reponse_formulaire_ok">(#ENV*{message_ok})</div>]
+	[<div class="reponse_formulaire reponse_formulaire_erreur">(#ENV*{message_erreur})</div>]
+
+	<BOUCLE_editable(CONDITION){si #ENV{editable}}>
+	<fieldset>
+		<legend><:ccn_chatbot:fieldset_index:></legend>
+		[<p class="explication">(#ENV*{stats_texte})</p>]
+		<BOUCLE_dispo(CONDITION){si #ENV{disponible}}>
+		<form method="post" action="#SELF">
+			<div>
+				#ACTION_FORMULAIRE{#ENV{action}}
+				<input type="submit" class="submit" value="<:ccn_chatbot:bouton_reindexer:>" />
+			</div>
+		</form>
+		</BOUCLE_dispo>
+	</fieldset>
+	</BOUCLE_editable>
+</div>

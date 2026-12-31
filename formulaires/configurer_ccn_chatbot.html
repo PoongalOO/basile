@@ -1,0 +1,221 @@
+<div class="formulaire_spip formulaire_configurer formulaire_configurer_ccn_chatbot">
+	[<div class="reponse_formulaire reponse_formulaire_ok">(#ENV*{message_ok})</div>]
+	[<div class="reponse_formulaire reponse_formulaire_erreur">(#ENV*{message_erreur})</div>]
+
+	<BOUCLE_editable(CONDITION){si #ENV{editable}}>
+	<form method="post" action="#SELF">
+		<div>
+			#ACTION_FORMULAIRE{#ENV{action}}
+
+			<fieldset>
+				<legend><:ccn_chatbot:fieldset_ia:></legend>
+
+				<div class="editer editer_provider obligatoire[ (#ENV**{erreurs/provider}|oui)erreur]">
+					<label for="ccnchatbot-provider"><:ccn_chatbot:label_provider:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/provider})</span>]
+					<select name="provider" id="ccnchatbot-provider">
+						<option value="albert"[(#ENV{provider}|=={albert}|oui) selected="selected"]>Albert API (gouvernement français)</option>
+						<option value="openai"[(#ENV{provider}|=={openai}|oui) selected="selected"]>OpenAI (GPT-4o, GPT-4o-mini…)</option>
+						<option value="anthropic"[(#ENV{provider}|=={anthropic}|oui) selected="selected"]>Anthropic (Claude Sonnet, Haiku…)</option>
+						<option value="mistral"[(#ENV{provider}|=={mistral}|oui) selected="selected"]>Mistral AI</option>
+						<option value="openai_compat"[(#ENV{provider}|=={openai_compat}|oui) selected="selected"]>API compatible OpenAI (LM Studio, vLLM, Groq…)</option>
+						<option value="ollama"[(#ENV{provider}|=={ollama}|oui) selected="selected"]>Ollama (local)</option>
+					</select>
+				</div>
+
+				<div data-provider="albert">
+					<div class="editer editer_albert_api_url">
+						<label for="albert_api_url"><:ccn_chatbot:label_albert_api_url:></label>
+						<input type="url" name="albert_api_url" id="albert_api_url" value="#ENV{albert_api_url}" />
+					</div>
+					<div class="editer editer_albert_api_key">
+						<label for="albert_api_key"><:ccn_chatbot:label_albert_api_key:></label>
+						[(#ENV{albert_api_key_configuree}|oui)<input type="password" name="albert_api_key" id="albert_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+						[(#ENV{albert_api_key_configuree}|non)<input type="password" name="albert_api_key" id="albert_api_key" value="" autocomplete="off" />]
+						[(#ENV{albert_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+					</div>
+					<div class="editer editer_albert_model">
+						<label for="albert_model"><:ccn_chatbot:label_albert_model:></label>
+						<input type="text" name="albert_model" id="albert_model" value="#ENV{albert_model}" placeholder="mistralai/Ministral-3-8B-Instruct-2512" />
+					</div>
+				</div>
+
+				<div data-provider="openai">
+					<div class="editer editer_openai_api_key">
+						<label for="openai_api_key"><:ccn_chatbot:label_openai_api_key:></label>
+						[(#ENV{openai_api_key_configuree}|oui)<input type="password" name="openai_api_key" id="openai_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+						[(#ENV{openai_api_key_configuree}|non)<input type="password" name="openai_api_key" id="openai_api_key" value="" autocomplete="off" />]
+						[(#ENV{openai_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+					</div>
+					<div class="editer editer_openai_model">
+						<label for="openai_model"><:ccn_chatbot:label_openai_model:></label>
+						<input type="text" name="openai_model" id="openai_model" value="#ENV{openai_model}" />
+					</div>
+				</div>
+
+				<div data-provider="anthropic">
+					<div class="editer editer_anthropic_api_key">
+						<label for="anthropic_api_key"><:ccn_chatbot:label_anthropic_api_key:></label>
+						[(#ENV{anthropic_api_key_configuree}|oui)<input type="password" name="anthropic_api_key" id="anthropic_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+						[(#ENV{anthropic_api_key_configuree}|non)<input type="password" name="anthropic_api_key" id="anthropic_api_key" value="" autocomplete="off" />]
+						[(#ENV{anthropic_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+					</div>
+					<div class="editer editer_anthropic_model">
+						<label for="anthropic_model"><:ccn_chatbot:label_anthropic_model:></label>
+						<input type="text" name="anthropic_model" id="anthropic_model" value="#ENV{anthropic_model}" />
+					</div>
+				</div>
+
+				<div data-provider="mistral">
+					<div class="editer editer_mistral_api_key">
+						<label for="mistral_api_key"><:ccn_chatbot:label_mistral_api_key:></label>
+						[(#ENV{mistral_api_key_configuree}|oui)<input type="password" name="mistral_api_key" id="mistral_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+						[(#ENV{mistral_api_key_configuree}|non)<input type="password" name="mistral_api_key" id="mistral_api_key" value="" autocomplete="off" />]
+						[(#ENV{mistral_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+					</div>
+					<div class="editer editer_mistral_model">
+						<label for="mistral_model"><:ccn_chatbot:label_mistral_model:></label>
+						<input type="text" name="mistral_model" id="mistral_model" value="#ENV{mistral_model}" />
+					</div>
+				</div>
+
+				<div data-provider="openai_compat">
+					<div class="editer editer_openai_compat_api_url">
+						<label for="openai_compat_api_url"><:ccn_chatbot:label_openai_compat_api_url:></label>
+						<input type="url" name="openai_compat_api_url" id="openai_compat_api_url" value="#ENV{openai_compat_api_url}" />
+					</div>
+					<div class="editer editer_openai_compat_api_key">
+						<label for="openai_compat_api_key"><:ccn_chatbot:label_openai_compat_api_key:></label>
+						[(#ENV{openai_compat_api_key_configuree}|oui)<input type="password" name="openai_compat_api_key" id="openai_compat_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+						[(#ENV{openai_compat_api_key_configuree}|non)<input type="password" name="openai_compat_api_key" id="openai_compat_api_key" value="" autocomplete="off" />]
+						[(#ENV{openai_compat_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+					</div>
+					<div class="editer editer_openai_compat_model">
+						<label for="openai_compat_model"><:ccn_chatbot:label_openai_compat_model:></label>
+						<input type="text" name="openai_compat_model" id="openai_compat_model" value="#ENV{openai_compat_model}" />
+					</div>
+				</div>
+
+				<div data-provider="ollama">
+					<div class="editer editer_ollama_url">
+						<label for="ollama_url"><:ccn_chatbot:label_ollama_url:></label>
+						<input type="url" name="ollama_url" id="ollama_url" value="#ENV{ollama_url}" />
+					</div>
+					<div class="editer editer_ollama_model">
+						<label for="ollama_model"><:ccn_chatbot:label_ollama_model:></label>
+						<input type="text" name="ollama_model" id="ollama_model" value="#ENV{ollama_model}" />
+					</div>
+				</div>
+
+				<div class="editer editer_api_timeout[ (#ENV**{erreurs/api_timeout}|oui)erreur]">
+					<label for="api_timeout"><:ccn_chatbot:label_api_timeout:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/api_timeout})</span>]
+					<input type="number" name="api_timeout" id="api_timeout" value="#ENV{api_timeout}" min="1" />
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<legend><:ccn_chatbot:fieldset_embedding:></legend>
+				<p class="explication"><:ccn_chatbot:explication_embedding:></p>
+
+				<div class="editer editer_embedding_api_url">
+					<label for="embedding_api_url"><:ccn_chatbot:label_embedding_api_url:></label>
+					<input type="url" name="embedding_api_url" id="embedding_api_url" value="#ENV{embedding_api_url}" placeholder="https://albert.api.etalab.gouv.fr/v1/embeddings" />
+				</div>
+
+				<div class="editer editer_embedding_api_key">
+					<label for="embedding_api_key"><:ccn_chatbot:label_embedding_api_key:></label>
+					[(#ENV{embedding_api_key_configuree}|oui)<input type="password" name="embedding_api_key" id="embedding_api_key" value="" autocomplete="off" placeholder="<:ccn_chatbot:placeholder_api_key_configuree|attribut_html:>" />]
+					[(#ENV{embedding_api_key_configuree}|non)<input type="password" name="embedding_api_key" id="embedding_api_key" value="" autocomplete="off" />]
+					[(#ENV{embedding_api_key_configuree}|oui)<p class="explication"><:ccn_chatbot:explication_api_key_configuree:></p>]
+				</div>
+
+				<div class="editer editer_embedding_model">
+					<label for="embedding_model"><:ccn_chatbot:label_embedding_model:></label>
+					<input type="text" name="embedding_model" id="embedding_model" value="#ENV{embedding_model}" placeholder="BAAI/bge-m3" />
+				</div>
+
+				<div class="editer editer_embedding_seuil[ (#ENV**{erreurs/embedding_seuil}|oui)erreur]">
+					<label for="embedding_seuil"><:ccn_chatbot:label_embedding_seuil:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/embedding_seuil})</span>]
+					<input type="number" name="embedding_seuil" id="embedding_seuil" value="#ENV{embedding_seuil}" min="0.01" max="1" step="0.01" />
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<legend><:ccn_chatbot:fieldset_perimetre:></legend>
+
+				<div class="editer editer_id_rubriques">
+					<label for="id_rubriques"><:ccn_chatbot:label_id_rubriques:></label>
+					<input type="text" name="id_rubriques" id="id_rubriques" value="#ENV{id_rubriques}" />
+				</div>
+
+				<div class="editer editer_auteurs_autorises">
+					<label for="auteurs_autorises"><:ccn_chatbot:label_auteurs_autorises:></label>
+					<input type="text" name="auteurs_autorises" id="auteurs_autorises" value="#ENV{auteurs_autorises}" />
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<legend><:ccn_chatbot:fieldset_securite:></legend>
+
+				<div class="editer editer_max_question[ (#ENV**{erreurs/max_question}|oui)erreur]">
+					<label for="max_question"><:ccn_chatbot:label_max_question:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/max_question})</span>]
+					<input type="number" name="max_question" id="max_question" value="#ENV{max_question}" min="1" />
+				</div>
+
+				<div class="editer editer_max_contextes[ (#ENV**{erreurs/max_contextes}|oui)erreur]">
+					<label for="max_contextes"><:ccn_chatbot:label_max_contextes:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/max_contextes})</span>]
+					<input type="number" name="max_contextes" id="max_contextes" value="#ENV{max_contextes}" min="1" />
+				</div>
+
+				<div class="editer editer_recherche_score_minimum[ (#ENV**{erreurs/recherche_score_minimum}|oui)erreur]">
+					<label for="recherche_score_minimum"><:ccn_chatbot:label_recherche_score_minimum:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/recherche_score_minimum})</span>]
+					<input type="number" name="recherche_score_minimum" id="recherche_score_minimum" value="#ENV{recherche_score_minimum}" min="1" />
+				</div>
+
+				<div class="editer editer_recherche_limite_articles[ (#ENV**{erreurs/recherche_limite_articles}|oui)erreur]">
+					<label for="recherche_limite_articles"><:ccn_chatbot:label_recherche_limite_articles:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/recherche_limite_articles})</span>]
+					<input type="number" name="recherche_limite_articles" id="recherche_limite_articles" value="#ENV{recherche_limite_articles}" min="1" />
+				</div>
+
+				<div class="editer editer_quota_jour[ (#ENV**{erreurs/quota_jour}|oui)erreur]">
+					<label for="quota_jour"><:ccn_chatbot:label_quota_jour:></label>
+					[<span class="erreur_message">(#ENV**{erreurs/quota_jour})</span>]
+					<input type="number" name="quota_jour" id="quota_jour" value="#ENV{quota_jour}" min="1" />
+				</div>
+
+				<div class="editer editer_mode_test">
+					<label>
+						<input type="checkbox" name="mode_test" value="on"[(#ENV{mode_test}|=={on}|oui) checked="checked"] />
+						<:ccn_chatbot:label_mode_test:>
+					</label>
+				</div>
+			</fieldset>
+
+			<div class="boutons">
+				<input type="submit" class="submit" value="<:bouton_enregistrer:>" />
+			</div>
+		</div>
+	</form>
+	</BOUCLE_editable>
+</div>
+
+<script>
+(function () {
+	var select = document.getElementById('ccnchatbot-provider');
+	if (!select) return;
+	function update() {
+		var v = select.value;
+		document.querySelectorAll('[data-provider]').forEach(function (el) {
+			el.style.display = el.getAttribute('data-provider') === v ? '' : 'none';
+		});
+	}
+	select.addEventListener('change', update);
+	update();
+}());
+</script>
