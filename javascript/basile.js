@@ -1,7 +1,7 @@
 (function () {
   function appendMessage(container, text, type) {
     var message = document.createElement('p');
-    message.className = 'ccn-chatbot__message ccn-chatbot__message--' + type;
+    message.className = 'basile__message basile__message--' + type;
     message.textContent = text;
     container.appendChild(message);
     container.scrollTop = container.scrollHeight;
@@ -16,7 +16,7 @@
     }
 
     var bloc = document.createElement('div');
-    bloc.className = 'ccn-chatbot__sources';
+    bloc.className = 'basile__sources';
     var titre = document.createElement('strong');
     titre.textContent = label;
     bloc.appendChild(titre);
@@ -37,13 +37,13 @@
 
   function initChatbot(root) {
     var endpoint = root.getAttribute('data-endpoint');
-    var toggle = root.querySelector('.ccn-chatbot__toggle');
-    var panel = root.querySelector('.ccn-chatbot__panel');
-    var close = root.querySelector('.ccn-chatbot__close');
-    var form = root.querySelector('.ccn-chatbot__form');
-    var textarea = root.querySelector('.ccn-chatbot__question');
-    var messages = root.querySelector('.ccn-chatbot__messages');
-    var submit = root.querySelector('.ccn-chatbot__submit');
+    var toggle = root.querySelector('.basile__toggle');
+    var panel = root.querySelector('.basile__panel');
+    var close = root.querySelector('.basile__close');
+    var form = root.querySelector('.basile__form');
+    var textarea = root.querySelector('.basile__question');
+    var messages = root.querySelector('.basile__messages');
+    var submit = root.querySelector('.basile__submit');
 
     function openPanel() {
       panel.hidden = false;
@@ -91,11 +91,18 @@
       })
         .then(function (response) {
           return response.json().then(function (payload) {
-            if (!response.ok) {
-              throw new Error(payload.erreur || 'Erreur chatbot');
-            }
-            return payload;
+            return { ok: response.ok, payload: payload };
           });
+        })
+        .catch(function () {
+          // Réseau coupé, ou page HTML renvoyée par SPIP (jeton expiré par exemple)
+          return { ok: false, payload: {} };
+        })
+        .then(function (resultat) {
+          if (!resultat.ok) {
+            throw new Error(resultat.payload.erreur || root.getAttribute('data-label-erreur'));
+          }
+          return resultat.payload;
         })
         .then(function (payload) {
           appendMessage(messages, payload.reponse || '', 'bot');
@@ -112,7 +119,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var root = document.getElementById('ccn-chatbot');
+    var root = document.getElementById('basile');
     if (root) {
       initChatbot(root);
     }

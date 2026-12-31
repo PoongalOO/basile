@@ -4,10 +4,10 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-function ccn_chatbot_declarer_tables_principales(array $tables_principales): array {
-	$tables_principales['spip_ccn_chatbot_logs'] = [
+function basile_declarer_tables_principales(array $tables_principales): array {
+	$tables_principales['spip_basile_logs'] = [
 		'field' => [
-			'id_ccn_chatbot_log' => 'bigint(21) NOT NULL',
+			'id_basile_log' => 'bigint(21) NOT NULL',
 			'id_auteur' => 'bigint(21) NOT NULL DEFAULT 0',
 			'question' => 'text NOT NULL',
 			'reponse' => 'longtext NOT NULL',
@@ -18,16 +18,16 @@ function ccn_chatbot_declarer_tables_principales(array $tables_principales): arr
 			'maj' => 'timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
 		],
 		'key' => [
-			'PRIMARY KEY' => 'id_ccn_chatbot_log',
+			'PRIMARY KEY' => 'id_basile_log',
 			'KEY id_auteur' => 'id_auteur',
 			'KEY provider' => 'provider',
 			'KEY statut' => 'statut',
 		],
 	];
 
-	$tables_principales['spip_ccn_chatbot_index'] = [
+	$tables_principales['spip_basile_index'] = [
 		'field' => [
-			'id_ccn_chatbot_index' => 'bigint(21) NOT NULL',
+			'id_basile_index' => 'bigint(21) NOT NULL',
 			'id_article'           => 'bigint(21) NOT NULL DEFAULT 0',
 			'id_rubrique'          => 'bigint(21) NOT NULL DEFAULT 0',
 			'titre_index'          => 'text NOT NULL',
@@ -41,7 +41,7 @@ function ccn_chatbot_declarer_tables_principales(array $tables_principales): arr
 			'maj'                  => 'timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
 		],
 		'key' => [
-			'PRIMARY KEY'           => 'id_ccn_chatbot_index',
+			'PRIMARY KEY'           => 'id_basile_index',
 			'UNIQUE KEY id_article' => 'id_article',
 			'KEY id_rubrique'       => 'id_rubrique',
 			'KEY modele_embedding'  => 'modele_embedding',
@@ -53,9 +53,9 @@ function ccn_chatbot_declarer_tables_principales(array $tables_principales): arr
 	return $tables_principales;
 }
 
-function ccn_chatbot_declarer_tables_interfaces(array $interfaces): array {
-	$interfaces['table_des_tables']['ccn_chatbot_logs'] = 'ccn_chatbot_logs';
-	$interfaces['table_des_tables']['ccn_chatbot_index'] = 'ccn_chatbot_index';
+function basile_declarer_tables_interfaces(array $interfaces): array {
+	$interfaces['table_des_tables']['basile_logs'] = 'basile_logs';
+	$interfaces['table_des_tables']['basile_index'] = 'basile_index';
 
 	return $interfaces;
 }

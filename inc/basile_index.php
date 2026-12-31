@@ -9,16 +9,18 @@ if (!defined('_ECRIRE_INC_VERSION')) {
  * Supprime les entrées obsolètes (articles hors périmètre ou dépubliés).
  * Retourne les statistiques de l'opération.
  */
-function ccn_chatbot_reindexer_tout(array $config): array {
-	include_spip('inc/ccn_chatbot_contextes');
+function basile_reindexer_tout(array $config): array {
+	include_spip('inc/filtres');
+	include_spip('inc/texte');
+	include_spip('inc/basile_contextes');
 	include_spip('base/abstract_sql');
 
-	if (!ccn_chatbot_table_index_disponible()) {
-		return ['erreur' => _T('ccn_chatbot:index_table_non_disponible')];
+	if (!basile_table_index_disponible()) {
+		return ['erreur' => _T('basile:index_table_non_disponible')];
 	}
 
-	$id_rubriques = ccn_chatbot_liste_ids((string) ($config['id_rubriques'] ?? ''));
-	$rubriques_ccn = $id_rubriques ? ccn_chatbot_rubriques_avec_descendantes($id_rubriques) : [];
+	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
+	$rubriques_ccn = $id_rubriques ? basile_rubriques_avec_descendantes($id_rubriques) : [];
 
 	$where = ['statut=' . sql_quote('publie')];
 	if ($rubriques_ccn) {
@@ -35,7 +37,7 @@ function ccn_chatbot_reindexer_tout(array $config): array {
 
 	// Charger les hashes existants
 	$hashes = [];
-	foreach (sql_allfetsel('id_article, hash_contenu', 'spip_ccn_chatbot_index', []) as $row) {
+	foreach (sql_allfetsel('id_article, hash_contenu', 'spip_basile_index', []) as $row) {
 		$hashes[(int) $row['id_article']] = (string) $row['hash_contenu'];
 	}
 
@@ -44,15 +46,15 @@ function ccn_chatbot_reindexer_tout(array $config): array {
 
 	foreach ($articles as $article) {
 		$id = (int) $article['id_article'];
-		$hash = ccn_chatbot_hash_article($article);
+		$hash = basile_hash_article($article);
 
 		if (!isset($hashes[$id])) {
-			sql_insertq('spip_ccn_chatbot_index', ccn_chatbot_ligne_index_article($article, $hash));
+			sql_insertq('spip_basile_index', basile_ligne_index_article($article, $hash));
 			$ajoutes++;
 		} elseif ($hashes[$id] !== $hash) {
-			$ligne_maj = ccn_chatbot_ligne_index_article($article, $hash);
+			$ligne_maj = basile_ligne_index_article($article, $hash);
 			$ligne_maj['modele_embedding'] = '';  // Invalider l'embedding si le contenu a changé
-			sql_updateq('spip_ccn_chatbot_index', $ligne_maj, 'id_article=' . $id);
+			sql_updateq('spip_basile_index', $ligne_maj, 'id_article=' . $id);
 			$modifies++;
 		}
 	}
@@ -61,26 +63,26 @@ function ccn_chatbot_reindexer_tout(array $config): array {
 	$ids_obsoletes = array_values(array_diff(array_keys($hashes), $ids_ccn));
 	$supprimes = 0;
 	if ($ids_obsoletes) {
-		sql_delete('spip_ccn_chatbot_index', sql_in('id_article', $ids_obsoletes));
+		sql_delete('spip_basile_index', sql_in('id_article', $ids_obsoletes));
 		$supprimes = count($ids_obsoletes);
 	}
 
 	// Générer les embeddings pour les articles qui en ont besoin (nouveaux, modifiés, ou modèle changé)
 	$embeddings_generes = 0;
 	if (!empty($config['embedding_api_url']) && !empty($config['embedding_model'])) {
-		include_spip('inc/ccn_chatbot_embeddings');
-		$modele_emb = ccn_chatbot_signature_embedding($config['embedding_model']);
+		include_spip('inc/basile_embeddings');
+		$modele_emb = basile_signature_embedding($config['embedding_model']);
 		if ($ids_ccn) {
 			$rows_need_emb = sql_allfetsel(
 				'id_article',
-				'spip_ccn_chatbot_index',
+				'spip_basile_index',
 				[
 					sql_in('id_article', $ids_ccn),
 					'(modele_embedding!=' . sql_quote($modele_emb) . ' OR embedding IS NULL)',
 				]
 			);
 			foreach ($rows_need_emb as $row) {
-				if (ccn_chatbot_generer_et_stocker_embedding((int) $row['id_article'], $config)) {
+				if (basile_generer_et_stocker_embedding((int) $row['id_article'], $config)) {
 					$embeddings_generes++;
 				}
 			}
@@ -100,16 +102,16 @@ function ccn_chatbot_reindexer_tout(array $config): array {
 /**
  * Retourne les statistiques de l'index.
  */
-function ccn_chatbot_stats_index(array $config): array {
-	include_spip('inc/ccn_chatbot_contextes');
+function basile_stats_index(array $config): array {
+	include_spip('inc/basile_contextes');
 	include_spip('base/abstract_sql');
 
-	if (!ccn_chatbot_table_index_disponible()) {
+	if (!basile_table_index_disponible()) {
 		return ['disponible' => false, 'total_ccn' => 0, 'total_index' => 0, 'date_derniere_index' => ''];
 	}
 
-	$id_rubriques = ccn_chatbot_liste_ids((string) ($config['id_rubriques'] ?? ''));
-	$rubriques_ccn = $id_rubriques ? ccn_chatbot_rubriques_avec_descendantes($id_rubriques) : [];
+	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
+	$rubriques_ccn = $id_rubriques ? basile_rubriques_avec_descendantes($id_rubriques) : [];
 
 	$where = ['statut=' . sql_quote('publie')];
 	if ($rubriques_ccn) {
@@ -117,18 +119,18 @@ function ccn_chatbot_stats_index(array $config): array {
 	}
 
 	$total_ccn = (int) sql_countsel('spip_articles', $where);
-	$total_index = (int) sql_countsel('spip_ccn_chatbot_index', []);
-	$date = sql_getfetsel('date_index', 'spip_ccn_chatbot_index', [], '', 'date_index DESC', '0,1') ?: '';
+	$total_index = (int) sql_countsel('spip_basile_index', []);
+	$date = sql_getfetsel('date_index', 'spip_basile_index', [], '', 'date_index DESC', '0,1') ?: '';
 
 	$modele_emb = (string) ($config['embedding_model'] ?? '');
 	$total_avec_embedding = 0;
 	if ($modele_emb) {
-		include_spip('inc/ccn_chatbot_embeddings');
+		include_spip('inc/basile_embeddings');
 		$total_avec_embedding = (int) sql_countsel(
-			'spip_ccn_chatbot_index',
+			'spip_basile_index',
 			[
 				'embedding IS NOT NULL',
-				'modele_embedding=' . sql_quote(ccn_chatbot_signature_embedding($modele_emb)),
+				'modele_embedding=' . sql_quote(basile_signature_embedding($modele_emb)),
 			]
 		);
 	}
@@ -147,11 +149,13 @@ function ccn_chatbot_stats_index(array $config): array {
  * Indexe ou désindexe un article unique d'après son id.
  * Appelé depuis le pipeline post_edition.
  */
-function ccn_chatbot_reindexer_article_par_id(int $id_article, array $config): void {
-	include_spip('inc/ccn_chatbot_contextes');
+function basile_reindexer_article_par_id(int $id_article, array $config): void {
+	include_spip('inc/filtres');
+	include_spip('inc/texte');
+	include_spip('inc/basile_contextes');
 	include_spip('base/abstract_sql');
 
-	if (!$id_article || !ccn_chatbot_table_index_disponible()) {
+	if (!$id_article || !basile_table_index_disponible()) {
 		return;
 	}
 
@@ -163,29 +167,29 @@ function ccn_chatbot_reindexer_article_par_id(int $id_article, array $config): v
 
 	if (!$article || !in_array($article['statut'], ['publie'], true)) {
 		// Dépublié ou supprimé : retirer de l'index
-		sql_delete('spip_ccn_chatbot_index', 'id_article=' . $id_article);
+		sql_delete('spip_basile_index', 'id_article=' . $id_article);
 		return;
 	}
 
 	// Vérifier que l'article est dans le périmètre CCN
-	$id_rubriques = ccn_chatbot_liste_ids((string) ($config['id_rubriques'] ?? ''));
+	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
 	if ($id_rubriques) {
-		$rubriques_ccn = ccn_chatbot_rubriques_avec_descendantes($id_rubriques);
+		$rubriques_ccn = basile_rubriques_avec_descendantes($id_rubriques);
 		if (!in_array((int) $article['id_rubrique'], $rubriques_ccn, true)) {
 			// Hors périmètre : retirer de l'index si présent
-			sql_delete('spip_ccn_chatbot_index', 'id_article=' . $id_article);
+			sql_delete('spip_basile_index', 'id_article=' . $id_article);
 			return;
 		}
 	}
 
-	ccn_chatbot_indexer_articles([$article]);
+	basile_indexer_articles([$article]);
 
 	// Générer/mettre à jour l'embedding si configuré
 	if (!empty($config['embedding_api_url']) && !empty($config['embedding_model'])) {
-		include_spip('inc/ccn_chatbot_embeddings');
-		$signature = sql_getfetsel('modele_embedding', 'spip_ccn_chatbot_index', 'id_article=' . $id_article);
-		if ($signature !== ccn_chatbot_signature_embedding($config['embedding_model'])) {
-			ccn_chatbot_generer_et_stocker_embedding($id_article, $config);
+		include_spip('inc/basile_embeddings');
+		$signature = sql_getfetsel('modele_embedding', 'spip_basile_index', 'id_article=' . $id_article);
+		if ($signature !== basile_signature_embedding($config['embedding_model'])) {
+			basile_generer_et_stocker_embedding($id_article, $config);
 		}
 	}
 }
