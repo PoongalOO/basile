@@ -21,7 +21,7 @@ Le chatbot répond uniquement à partir des articles publiés dans les rubriques
 
 - **Recherche vectorielle** (embeddings) : encode articles et questions en vecteurs denses, sélectionne les passages les plus proches par similarité cosinus — compatible avec tout service exposant `/v1/embeddings` (Albert/BAAI/bge-m3, OpenAI text-embedding-3-small, Mistral Embed, Ollama nomic-embed-text…)
 - **Recherche par mots-clés** (fallback) : scoring pondéré par champ — titre (×5), chapo (×3), texte (×1)
-- **Index documentaire dédié** (`spip_ccn_chatbot_index`) : version nettoyée et pré-calculée de chaque article, mise à jour automatiquement à chaque modification via le pipeline `post_edition`
+- **Index documentaire dédié** (`spip_basile_index`) : version nettoyée et pré-calculée de chaque article, mise à jour automatiquement à chaque modification via le pipeline `post_edition`
 - **Périmètre configurable** : une ou plusieurs rubriques racines, les sous-rubriques sont incluses automatiquement
 
 ### Sécurité
@@ -31,6 +31,7 @@ Le chatbot répond uniquement à partir des articles publiés dans les rubriques
 - Droits gérés par `autoriser()` : webmestres + administrateurs + liste d'auteurs configurables
 - Quota quotidien par auteur
 - Longueur maximale des questions
+- Seuls les articles que la personne peut lire sont transmis à l'IA (articles postdatés et accès restreint respectés)
 
 ### Interface
 
@@ -58,12 +59,12 @@ Le chatbot répond uniquement à partir des articles publiés dans les rubriques
 
 ## Installation
 
-Déposer le plugin dans un dossier `ccn-chatbot` de `plugins/auto/` de votre site SPIP, puis activer le plugin depuis `Gestion des plugins`.
+Déposer le plugin dans un dossier `basile` de `plugins/auto/` de votre site SPIP, puis activer le plugin depuis `Gestion des plugins`.
 
 SPIP crée automatiquement les deux tables nécessaires lors de l'activation :
 
-- `spip_ccn_chatbot_logs` — historique des échanges
-- `spip_ccn_chatbot_index` — index documentaire nettoyé
+- `spip_basile_logs` — historique des échanges
+- `spip_basile_index` — index documentaire nettoyé
 
 ---
 
@@ -95,7 +96,7 @@ Modèle  : gpt-4o-mini  (ou gpt-4o, gpt-4-turbo…)
 
 ```
 Clé API : sk-ant-...
-Modèle  : claude-haiku-4-5-20251001  (ou claude-sonnet-4-5…)
+Modèle  : claude-haiku-5-5  (ou claude-sonnet-4-5…)
 ```
 
 **Mistral AI**
@@ -143,7 +144,15 @@ Exemples pour d'autres fournisseurs :
 
 Laisser l'URL vide désactive la recherche vectorielle : le plugin utilise alors la recherche par mots-clés.
 
-Après avoir configuré les embeddings, cliquer **Réindexer maintenant** pour générer les vecteurs de tous les articles. Les nouveaux articles et modifications sont vectorisés automatiquement.
+Après avoir configuré les embeddings, cliquer **Réindexer maintenant** pour lancer le calcul des vecteurs de tous les articles. Les nouveaux articles et modifications sont vectorisés automatiquement.
+
+Le calcul se fait en tâche de fond, par lots de 10 secondes, grâce à la file de tâches de SPIP. Celle-ci avance avec les visites du site. Après 3 échecs consécutifs, le calcul s'arrête, puis reprend dans l'heure. Pour changer la durée des lots, dans `config/mes_options.php` :
+
+```php
+define('_BASILE_EMBEDDINGS_SECONDES', 5);
+```
+
+Tant que son vecteur n'est pas calculé, un article n'est pas trouvé par la recherche vectorielle.
 
 ### Périmètre documentaire
 
@@ -154,11 +163,11 @@ Après avoir configuré les embeddings, cliquer **Réindexer maintenant** pour g
 | Paramètre | Défaut | Description |
 |---|---|---|
 | Timeout API | 20 s | Délai maximum pour l'appel au fournisseur IA |
-| Longueur max. des questions | 1 000 car. | Tronque les questions trop longues |
+| Longueur max. des questions | 1 000 car. | Les questions plus longues sont refusées |
 | Nombre de contextes | 6 | Passages (recherche vectorielle, 3 au plus par article) ou articles (mots-clés) fournis à l'IA comme contexte |
 | Score minimum | 1 | Seuil de pertinence pour la recherche par mots-clés |
 | Articles analysés max. | 500 | Limite le corpus scanné par la recherche par mots-clés |
-| Quota quotidien | 50 | Requêtes par auteur par jour |
+| Quota quotidien | 50 | Requêtes par auteur par jour, échecs compris |
 
 ### Auteurs autorisés
 
@@ -171,7 +180,7 @@ Par défaut, le widget est visible pour les webmestres et les administrateurs. P
 L'index documentaire est maintenu automatiquement :
 
 - **Lors d'une modification** : le pipeline `post_edition` détecte chaque enregistrement d'article et met à jour ou supprime l'entrée d'index (publication, dépublication, suppression, hors périmètre)
-- **À la demande** : le bouton `Réindexer maintenant` reconstruit l'index complet, supprime les entrées obsolètes, et génère les embeddings manquants
+- **À la demande** : le bouton `Réindexer maintenant` reconstruit l'index complet, supprime les entrées obsolètes, et programme le calcul des embeddings manquants
 
 Le formulaire d'administration affiche en temps réel :
 
@@ -202,11 +211,11 @@ Si aucun article pertinent n'est trouvé, le chatbot répond :
 
 ```
 Navigateur
-  → POST action/ccn_chatbot_question (jeton SPIP + vérification autoriser())
-    → ccn_chatbot_rechercher_contextes()
+  → POST action/basile_question (jeton SPIP + vérification autoriser())
+    → basile_rechercher_contextes()
         → si embeddings configurés : recherche vectorielle (cosine similarity)
         → sinon : recherche par mots-clés avec index documentaire
-    → ccn_chatbot_appeler_ia()
+    → basile_appeler_ia()
         → dispatch selon provider : Albert/OpenAI/Anthropic/Mistral/Ollama
         → réponse JSON : {reponse, sources}
   → affichage de la réponse et des articles consultés dans le widget
@@ -214,7 +223,7 @@ Navigateur
 
 ### Tables SQL créées
 
-**`spip_ccn_chatbot_index`**
+**`spip_basile_index`**
 
 | Colonne | Type | Description |
 |---|---|---|
@@ -229,7 +238,7 @@ Navigateur
 | `modele_embedding` | varchar(200) | Modèle utilisé (invalidation si changement) |
 | `date_index` | datetime | Date de dernière indexation |
 
-**`spip_ccn_chatbot_logs`**
+**`spip_basile_logs`**
 
 | Colonne | Description |
 |---|---|
@@ -242,14 +251,14 @@ Navigateur
 Les échanges de plus de 90 jours sont supprimés chaque jour par le cron de SPIP. Pour changer cette durée, dans `config/mes_options.php` :
 
 ```php
-define('_CCN_CHATBOT_LOGS_JOURS', 30);
+define('_BASILE_LOGS_JOURS', 30);
 ```
 
 ### Droits
 
 ```php
-autoriser('utiliser', 'ccnchatbot')   // accès au widget et à l'action AJAX
-autoriser('configurer', 'ccn_chatbot') // accès au formulaire de configuration
+autoriser('utiliser', 'basile')   // accès au widget et à l'action AJAX
+autoriser('configurer', 'basile') // accès au formulaire de configuration
 ```
 
 ### Prompt système
@@ -258,11 +267,12 @@ Le prompt système contraint strictement le comportement de l'IA :
 
 ```
 Tu es Basile, l'assistant IA interne du projet CCN.
-Tu réponds uniquement à partir du contexte fourni.
-Si la question ne concerne pas le projet CCN ou si le contexte
-fourni ne contient pas la réponse, réponds exactement :
-"Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation CCN."
-N'invente rien. Ne réponds pas aux questions générales. Réponds en français.
+Tu dois d'abord chercher la reponse dans les contextes fournis.
+Reponds uniquement avec les informations presentes dans ces contextes.
+Une definition, une equivalence de sigle comme 'CCN = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.
+Ne refuse que si aucun contexte fourni ne contient d'element utile pour la question.
+Si tu dois refuser, reponds exactement : "Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation CCN."
+N'invente rien. Ne reponds pas aux questions generales. Reponds en francais.
 ```
 
 ---
@@ -275,6 +285,20 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 
 ## Changelog
 
+### 1.6.0
+- Embeddings calculés en tâche de fond : enregistrer un article ou réindexer n'attend plus l'API
+- Reprise automatique toutes les heures des embeddings manquants
+- Un embedding calculé pendant la modification d'un article n'est plus enregistré
+
+### 1.5.0
+- Préfixe technique `basile`, à la place de `ccn_chatbot`
+- Articles postdatés ou en accès restreint exclus des réponses
+- Anthropic : réponses avec bloc de réflexion prises en charge, Claude Haiku 5.5 par défaut
+- Échecs du service IA journalisés et comptés dans le quota
+- Widget : longueur maximale configurée respectée, message clair si le serveur ne répond pas correctement
+- Indexation possible hors d'une page SPIP (script, import) : bibliothèques de texte chargées explicitement
+- Recherche par mots-clés allégée : les textes de l'index ne sont plus nettoyés à chaque question
+
 ### 1.4.0
 - Journaux supprimés après 90 jours, adresse IP plus enregistrée
 - Recherche vectorielle par passages : tout l'article est couvert, plus seulement ses 4 000 premiers caractères
@@ -282,7 +306,7 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 - Cliquer « Réindexer maintenant » après la mise à jour : les anciens embeddings sont ignorés
 
 ### 1.3.1
-- Le plugin s'appelle désormais Basile (préfixe technique `ccn_chatbot` inchangé)
+- Le plugin s'appelle désormais Basile
 - Extraits découpés en caractères : plus de requête vide à cause d'un accent coupé
 - Recherche vectorielle : passage pertinent de 2 000 caractères au lieu du début de l'article
 - Timeout configuré réellement appliqué aux appels IA (cURL)
@@ -302,7 +326,7 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 - Support d'OpenAI, Anthropic, Mistral et API compatible OpenAI générique
 
 ### 1.1.0
-- Index documentaire dédié `spip_ccn_chatbot_index`
+- Index documentaire dédié `spip_basile_index`
 - Scoring pondéré par champ (titre, chapo, texte)
 - Quota quotidien par auteur
 

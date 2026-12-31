@@ -1,0 +1,33 @@
+#CACHE{0}
+[(#AUTORISER{utiliser,basile}|oui)
+<div id="basile" class="basile" data-endpoint="[(#URL_ACTION_AUTEUR{basile_question,''}|attribut_html)]" data-label-erreur="<:basile:erreur_reponse_serveur|attribut_html:>" data-label-sources="<:basile:label_sources|attribut_html:>">
+	<section id="basile-panel" class="basile__panel" hidden>
+		<header class="basile__header">
+			<strong><:basile:widget_titre:></strong>
+			<button class="basile__close" type="button" aria-label="<:basile:fermer|attribut_html:>">&times;</button>
+		</header>
+		<div class="basile__messages" role="log" aria-live="polite">
+			<p class="basile__message basile__message--bot"><:basile:message_accueil:></p>
+		</div>
+		<form class="basile__form">
+			<label class="basile__label" for="basile-question"><:basile:label_question:></label>
+			<textarea id="basile-question" class="basile__question" name="question" rows="3" maxlength="#ENV{max_question,1000}" required="required"></textarea>
+			<button class="basile__submit" type="submit"><:basile:bouton_envoyer:></button>
+		</form>
+	</section>
+	<button class="basile__toggle" type="button" aria-expanded="false" aria-controls="basile-panel" aria-label="<:basile:widget_titre:>">
+		<svg class="basile__toggle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+			<circle cx="18" cy="3" r="2" fill="white"/>
+			<rect x="17" y="4.5" width="2" height="5" rx="1" fill="white"/>
+			<rect x="5" y="9" width="26" height="20" rx="5" fill="white"/>
+			<circle cx="13" cy="18" r="3.5" fill="#123c69"/>
+			<circle cx="23" cy="18" r="3.5" fill="#123c69"/>
+			<circle cx="14.2" cy="16.8" r="1.2" fill="white"/>
+			<circle cx="24.2" cy="16.8" r="1.2" fill="white"/>
+			<path d="M13 24 Q18 27.5 23 24" stroke="#123c69" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+			<rect x="2" y="14" width="3" height="8" rx="1.5" fill="white" opacity="0.8"/>
+			<rect x="31" y="14" width="3" height="8" rx="1.5" fill="white" opacity="0.8"/>
+		</svg>
+	</button>
+</div>
+]

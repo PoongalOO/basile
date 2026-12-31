@@ -4,30 +4,30 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-function ccn_chatbot_appeler_ia(string $question, array $contextes, array $config): string {
+function basile_appeler_ia(string $question, array $contextes, array $config): string {
 	switch ($config['provider']) {
 		case 'ollama':
-			return ccn_chatbot_appeler_ollama($question, $contextes, $config);
+			return basile_appeler_ollama($question, $contextes, $config);
 		case 'anthropic':
-			return ccn_chatbot_appeler_anthropic($question, $contextes, $config);
+			return basile_appeler_anthropic($question, $contextes, $config);
 		default: // albert, openai, mistral, openai_compat
-			return ccn_chatbot_appeler_openai_compat($question, $contextes, $config);
+			return basile_appeler_openai_compat($question, $contextes, $config);
 	}
 }
 
-function ccn_chatbot_prompt_systeme(): string {
+function basile_prompt_systeme(): string {
 	return "Tu es Basile, l'assistant IA interne du projet CCN.\n"
 		. "Tu dois d'abord chercher la reponse dans les contextes fournis.\n"
 		. "Reponds uniquement avec les informations presentes dans ces contextes.\n"
 		. "Une definition, une equivalence de sigle comme 'CCN = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.\n"
 		. "Ne refuse que si aucun contexte fourni ne contient d'element utile pour la question.\n"
 		. "Si tu dois refuser, reponds exactement : \""
-		. ccn_chatbot_reponse_refus()
+		. basile_reponse_refus()
 		. "\"\n"
 		. "N'invente rien. Ne reponds pas aux questions generales. Reponds en francais.";
 }
 
-function ccn_chatbot_prompt_utilisateur(string $question, array $contextes): string {
+function basile_prompt_utilisateur(string $question, array $contextes): string {
 	$blocs = [];
 	foreach ($contextes as $index => $contexte) {
 		$blocs[] = '[Contexte ' . ($index + 1) . '] '
@@ -41,7 +41,7 @@ function ccn_chatbot_prompt_utilisateur(string $question, array $contextes): str
 		. "Consigne : reponds a la question en extrayant la reponse des contextes ci-dessus. Pour une question sur la signification d'un sigle, utilise les equivalences presentes dans le contexte.";
 }
 
-function ccn_chatbot_appeler_openai_compat(string $question, array $contextes, array $config): string {
+function basile_appeler_openai_compat(string $question, array $contextes, array $config): string {
 	switch ($config['provider']) {
 		case 'openai':
 			$url   = 'https://api.openai.com/v1/chat/completions';
@@ -65,13 +65,13 @@ function ccn_chatbot_appeler_openai_compat(string $question, array $contextes, a
 	}
 
 	if (empty($key)) {
-		throw new RuntimeException(_T('ccn_chatbot:erreur_cle_api'));
+		throw new RuntimeException(_T('basile:erreur_cle_api'));
 	}
 
 	$payload = [
 		'messages' => [
-			['role' => 'system', 'content' => ccn_chatbot_prompt_systeme()],
-			['role' => 'user', 'content' => ccn_chatbot_prompt_utilisateur($question, $contextes)],
+			['role' => 'system', 'content' => basile_prompt_systeme()],
+			['role' => 'user', 'content' => basile_prompt_utilisateur($question, $contextes)],
 		],
 		'temperature' => 0.1,
 	];
@@ -79,94 +79,108 @@ function ccn_chatbot_appeler_openai_compat(string $question, array $contextes, a
 		$payload['model'] = $model;
 	}
 
-	$reponse = ccn_chatbot_post_json($url, $payload, [
+	$reponse = basile_post_json($url, $payload, [
 		'Authorization' => 'Bearer ' . $key,
 	], (int) $config['api_timeout']);
 
-	return ccn_chatbot_extraire_reponse_ia((string) ($reponse['choices'][0]['message']['content'] ?? ''));
+	return basile_extraire_reponse_ia((string) ($reponse['choices'][0]['message']['content'] ?? ''));
 }
 
-function ccn_chatbot_appeler_anthropic(string $question, array $contextes, array $config): string {
+function basile_appeler_anthropic(string $question, array $contextes, array $config): string {
 	$key = (string) ($config['anthropic_api_key'] ?? '');
 	if (empty($key)) {
-		throw new RuntimeException(_T('ccn_chatbot:erreur_cle_api'));
+		throw new RuntimeException(_T('basile:erreur_cle_api'));
 	}
 
-	$model = (string) ($config['anthropic_model'] ?? 'claude-haiku-4-5-20251001');
+	$model = (string) ($config['anthropic_model'] ?? 'claude-haiku-5-5');
 
 	$payload = [
 		'model'      => $model,
-		'max_tokens' => 1024,
-		'system'     => ccn_chatbot_prompt_systeme(),
+		'max_tokens' => 4096,
+		'system'     => basile_prompt_systeme(),
 		'messages'   => [
-			['role' => 'user', 'content' => ccn_chatbot_prompt_utilisateur($question, $contextes)],
+			['role' => 'user', 'content' => basile_prompt_utilisateur($question, $contextes)],
 		],
 	];
 
-	$reponse = ccn_chatbot_post_json('https://api.anthropic.com/v1/messages', $payload, [
+	$reponse = basile_post_json('https://api.anthropic.com/v1/messages', $payload, [
 		'x-api-key'         => $key,
 		'anthropic-version' => '2023-06-01',
 	], (int) $config['api_timeout']);
 
-	return ccn_chatbot_extraire_reponse_ia((string) ($reponse['content'][0]['text'] ?? ''));
+	return basile_extraire_reponse_ia(basile_texte_anthropic($reponse));
 }
 
-function ccn_chatbot_appeler_ollama(string $question, array $contextes, array $config): string {
+/**
+ * Réunit les blocs de texte : la réponse peut commencer par un bloc de réflexion.
+ */
+function basile_texte_anthropic(array $reponse): string {
+	$textes = [];
+	foreach ((array) ($reponse['content'] ?? []) as $bloc) {
+		if (($bloc['type'] ?? '') === 'text') {
+			$textes[] = (string) ($bloc['text'] ?? '');
+		}
+	}
+
+	return implode('', $textes);
+}
+
+function basile_appeler_ollama(string $question, array $contextes, array $config): string {
 	$payload = [
 		'model'    => $config['ollama_model'],
 		'stream'   => false,
 		'messages' => [
-			['role' => 'system', 'content' => ccn_chatbot_prompt_systeme()],
-			['role' => 'user', 'content' => ccn_chatbot_prompt_utilisateur($question, $contextes)],
+			['role' => 'system', 'content' => basile_prompt_systeme()],
+			['role' => 'user', 'content' => basile_prompt_utilisateur($question, $contextes)],
 		],
 		'options' => [
 			'temperature' => 0.1,
 		],
 	];
 
-	$reponse = ccn_chatbot_post_json($config['ollama_url'], $payload, [], (int) $config['api_timeout']);
+	$reponse = basile_post_json($config['ollama_url'], $payload, [], (int) $config['api_timeout']);
 
-	return ccn_chatbot_extraire_reponse_ia((string) ($reponse['message']['content'] ?? ''));
+	return basile_extraire_reponse_ia((string) ($reponse['message']['content'] ?? ''));
 }
 
-function ccn_chatbot_post_json(string $url, array $payload, array $headers = [], int $timeout = 20): array {
+function basile_post_json(string $url, array $payload, array $headers = [], int $timeout = 20): array {
 	$datas = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
 	if ($datas === false) {
-		spip_log('Erreur encodage JSON chatbot CCN : ' . json_last_error_msg(), 'ccn_chatbot.' . _LOG_ERREUR);
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api'));
+		spip_log('Erreur encodage JSON chatbot CCN : ' . json_last_error_msg(), 'basile.' . _LOG_ERREUR);
+		throw new RuntimeException(_T('basile:erreur_api'));
 	}
 
 	$headers['Content-Type'] = 'application/json';
-	$reponse = ccn_chatbot_envoyer_post($url, $datas, $headers, max(1, $timeout));
+	$reponse = basile_envoyer_post($url, $datas, $headers, max(1, $timeout));
 	if (!is_array($reponse)) {
-		spip_log('Erreur HTTP IA chatbot CCN : service injoignable ' . $url, 'ccn_chatbot.' . _LOG_ERREUR);
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api_indisponible'));
+		spip_log('Erreur HTTP IA chatbot CCN : service injoignable ' . $url, 'basile.' . _LOG_ERREUR);
+		throw new RuntimeException(_T('basile:erreur_api_indisponible'));
 	}
 
 	$status = (int) ($reponse['status'] ?? 0);
 	$page   = (string) ($reponse['page'] ?? '');
 
 	if ($status === 0) {
-		spip_log('Erreur HTTP IA chatbot CCN : statut 0 depuis ' . $url, 'ccn_chatbot.' . _LOG_ERREUR);
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api_indisponible'));
+		spip_log('Erreur HTTP IA chatbot CCN : statut 0 depuis ' . $url, 'basile.' . _LOG_ERREUR);
+		throw new RuntimeException(_T('basile:erreur_api_indisponible'));
 	}
 
 	if ($status >= 300) {
-		spip_log('Erreur HTTP IA chatbot CCN : statut ' . $status . ' ; corps : ' . substr($page, 0, 500), 'ccn_chatbot.' . _LOG_ERREUR);
+		spip_log('Erreur HTTP IA chatbot CCN : statut ' . $status . ' ; corps : ' . substr($page, 0, 500), 'basile.' . _LOG_ERREUR);
 		if (in_array($status, [401, 403], true)) {
-			throw new RuntimeException(_T('ccn_chatbot:erreur_api_auth'));
+			throw new RuntimeException(_T('basile:erreur_api_auth'));
 		}
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api'));
+		throw new RuntimeException(_T('basile:erreur_api'));
 	}
 
 	if ($page === '') {
-		spip_log('Erreur HTTP IA chatbot CCN : reponse vide depuis ' . $url, 'ccn_chatbot.' . _LOG_ERREUR);
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api'));
+		spip_log('Erreur HTTP IA chatbot CCN : reponse vide depuis ' . $url, 'basile.' . _LOG_ERREUR);
+		throw new RuntimeException(_T('basile:erreur_api'));
 	}
 
 	$json = json_decode($page, true);
 	if (!is_array($json)) {
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api_json'));
+		throw new RuntimeException(_T('basile:erreur_api_json'));
 	}
 
 	return $json;
@@ -180,7 +194,7 @@ function ccn_chatbot_post_json(string $url, array $payload, array $headers = [],
  *
  * @return array|false tableau ['status' => int, 'page' => string], ou false en cas d'échec
  */
-function ccn_chatbot_envoyer_post(string $url, string $datas, array $headers, int $timeout) {
+function basile_envoyer_post(string $url, string $datas, array $headers, int $timeout) {
 	include_spip('inc/distant');
 
 	if (!function_exists('curl_init')) {
@@ -215,7 +229,7 @@ function ccn_chatbot_envoyer_post(string $url, string $datas, array $headers, in
 
 	$page = curl_exec($curl);
 	if ($page === false) {
-		spip_log('Erreur cURL chatbot CCN : ' . curl_error($curl), 'ccn_chatbot.' . _LOG_ERREUR);
+		spip_log('Erreur cURL chatbot CCN : ' . curl_error($curl), 'basile.' . _LOG_ERREUR);
 		return false;
 	}
 
@@ -225,10 +239,10 @@ function ccn_chatbot_envoyer_post(string $url, string $datas, array $headers, in
 	];
 }
 
-function ccn_chatbot_extraire_reponse_ia(string $contenu): string {
+function basile_extraire_reponse_ia(string $contenu): string {
 	$contenu = trim($contenu);
 	if ($contenu === '') {
-		throw new RuntimeException(_T('ccn_chatbot:erreur_api_reponse_vide'));
+		throw new RuntimeException(_T('basile:erreur_api_reponse_vide'));
 	}
 
 	return $contenu;

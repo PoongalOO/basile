@@ -2,7 +2,7 @@
 
 Plugin SPIP 4 : un assistant IA qui répond uniquement à partir des articles publiés sur le site, cite les articles consultés et le dit quand il ne trouve rien.
 
-Créé pour le projet CCN, il s'adapte à toute documentation hébergée dans SPIP. Son préfixe technique est `ccn_chatbot`.
+Créé pour le projet CCN, il s'adapte à toute documentation hébergée dans SPIP. Son préfixe technique est `basile`.
 
 ## Fonctionnement
 
@@ -19,9 +19,9 @@ Fournisseurs : Albert API, OpenAI, Anthropic, Mistral, Ollama ou toute API compa
 
 Prérequis : SPIP 4.0, PHP 8.0, extensions `mbstring` et `curl`.
 
-1. Installer le plugin : `git clone https://github.com/PoongalOO/basile plugins/auto/ccn-chatbot`
+1. Installer le plugin : `git clone https://github.com/PoongalOO/basile plugins/auto/basile`
 2. L'activer dans la gestion des plugins.
-3. Le configurer dans `ecrire/?exec=configurer_ccn_chatbot` (réservé aux webmestres).
+3. Le configurer dans `ecrire/?exec=configurer_basile` (réservé aux webmestres).
 4. Cliquer sur « Reindexer maintenant ».
 
 ## Accès et données

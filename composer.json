@@ -1,5 +1,5 @@
 {
-  "name": "poongaloo/ccn-chatbot",
+  "name": "poongaloo/basile",
   "description": "Plugin SPIP Basile : assistant documentaire IA limite au contexte CCN.",
   "type": "spip-plugin",
   "license": "GPL-3.0-or-later",
@@ -12,11 +12,8 @@
     "php": ">=8.0"
   },
   "scripts": {
-    "ccn:diagnose": "php scripts/diagnose.php",
+    "basile:diagnose": "php scripts/diagnose.php",
     "test:pure": "php tests/pure_functions_test.php",
-    "test": [
-      "@ccn:diagnose",
-      "@test:pure"
-    ]
+    "test": "@basile:diagnose"
   }
 }

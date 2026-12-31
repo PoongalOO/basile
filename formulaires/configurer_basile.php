@@ -4,99 +4,99 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-function formulaires_configurer_ccn_chatbot_charger_dist(): array {
-	if (!autoriser('configurer', 'ccn_chatbot')) {
-		return ['editable' => false, 'message_erreur' => _T('ccn_chatbot:acces_interdit')];
+function formulaires_configurer_basile_charger_dist(): array {
+	if (!autoriser('configurer', 'basile')) {
+		return ['editable' => false, 'message_erreur' => _T('basile:acces_interdit')];
 	}
 
 	include_spip('inc/config');
 
 	return [
 		'editable'                      => true,
-		'provider'                      => lire_config('ccn_chatbot/provider', 'albert'),
+		'provider'                      => lire_config('basile/provider', 'albert'),
 		// albert
-		'albert_api_url'                => lire_config('ccn_chatbot/albert_api_url', 'https://albert.api.etalab.gouv.fr/v1/chat/completions'),
+		'albert_api_url'                => lire_config('basile/albert_api_url', 'https://albert.api.etalab.gouv.fr/v1/chat/completions'),
 		'albert_api_key'                => '',
-		'albert_api_key_configuree'     => lire_config('ccn_chatbot/albert_api_key', '') !== '',
-		'albert_model'                  => lire_config('ccn_chatbot/albert_model', ''),
+		'albert_api_key_configuree'     => lire_config('basile/albert_api_key', '') !== '',
+		'albert_model'                  => lire_config('basile/albert_model', ''),
 		// openai
 		'openai_api_key'                => '',
-		'openai_api_key_configuree'     => lire_config('ccn_chatbot/openai_api_key', '') !== '',
-		'openai_model'                  => lire_config('ccn_chatbot/openai_model', 'gpt-4o-mini'),
+		'openai_api_key_configuree'     => lire_config('basile/openai_api_key', '') !== '',
+		'openai_model'                  => lire_config('basile/openai_model', 'gpt-4o-mini'),
 		// anthropic
 		'anthropic_api_key'             => '',
-		'anthropic_api_key_configuree'  => lire_config('ccn_chatbot/anthropic_api_key', '') !== '',
-		'anthropic_model'               => lire_config('ccn_chatbot/anthropic_model', 'claude-haiku-4-5-20251001'),
+		'anthropic_api_key_configuree'  => lire_config('basile/anthropic_api_key', '') !== '',
+		'anthropic_model'               => lire_config('basile/anthropic_model', 'claude-haiku-5-5'),
 		// mistral
 		'mistral_api_key'               => '',
-		'mistral_api_key_configuree'    => lire_config('ccn_chatbot/mistral_api_key', '') !== '',
-		'mistral_model'                 => lire_config('ccn_chatbot/mistral_model', 'mistral-small-latest'),
+		'mistral_api_key_configuree'    => lire_config('basile/mistral_api_key', '') !== '',
+		'mistral_model'                 => lire_config('basile/mistral_model', 'mistral-small-latest'),
 		// openai-compatible générique
-		'openai_compat_api_url'         => lire_config('ccn_chatbot/openai_compat_api_url', ''),
+		'openai_compat_api_url'         => lire_config('basile/openai_compat_api_url', ''),
 		'openai_compat_api_key'         => '',
-		'openai_compat_api_key_configuree' => lire_config('ccn_chatbot/openai_compat_api_key', '') !== '',
-		'openai_compat_model'           => lire_config('ccn_chatbot/openai_compat_model', ''),
+		'openai_compat_api_key_configuree' => lire_config('basile/openai_compat_api_key', '') !== '',
+		'openai_compat_model'           => lire_config('basile/openai_compat_model', ''),
 		// ollama
-		'ollama_url'                    => lire_config('ccn_chatbot/ollama_url', 'http://127.0.0.1:11434/api/chat'),
-		'ollama_model'                  => lire_config('ccn_chatbot/ollama_model', 'llama3.1'),
+		'ollama_url'                    => lire_config('basile/ollama_url', 'http://127.0.0.1:11434/api/chat'),
+		'ollama_model'                  => lire_config('basile/ollama_model', 'llama3.1'),
 		// embeddings vectoriels
-		'embedding_api_url'             => lire_config('ccn_chatbot/embedding_api_url', ''),
+		'embedding_api_url'             => lire_config('basile/embedding_api_url', ''),
 		'embedding_api_key'             => '',
-		'embedding_api_key_configuree'  => lire_config('ccn_chatbot/embedding_api_key', '') !== '',
-		'embedding_model'               => lire_config('ccn_chatbot/embedding_model', ''),
-		'embedding_seuil'               => lire_config('ccn_chatbot/embedding_seuil', 0.3),
+		'embedding_api_key_configuree'  => lire_config('basile/embedding_api_key', '') !== '',
+		'embedding_model'               => lire_config('basile/embedding_model', ''),
+		'embedding_seuil'               => lire_config('basile/embedding_seuil', 0.3),
 		// commun
-		'api_timeout'                   => lire_config('ccn_chatbot/api_timeout', 20),
-		'id_rubriques'                  => lire_config('ccn_chatbot/id_rubriques', ''),
-		'auteurs_autorises'             => lire_config('ccn_chatbot/auteurs_autorises', ''),
-		'max_question'                  => lire_config('ccn_chatbot/max_question', 1000),
-		'max_contextes'                 => lire_config('ccn_chatbot/max_contextes', 6),
-		'recherche_score_minimum'       => lire_config('ccn_chatbot/recherche_score_minimum', 1),
-		'recherche_limite_articles'     => lire_config('ccn_chatbot/recherche_limite_articles', 500),
-		'quota_jour'                    => lire_config('ccn_chatbot/quota_jour', 50),
-		'mode_test'                     => lire_config('ccn_chatbot/mode_test', ''),
+		'api_timeout'                   => lire_config('basile/api_timeout', 20),
+		'id_rubriques'                  => lire_config('basile/id_rubriques', ''),
+		'auteurs_autorises'             => lire_config('basile/auteurs_autorises', ''),
+		'max_question'                  => lire_config('basile/max_question', 1000),
+		'max_contextes'                 => lire_config('basile/max_contextes', 6),
+		'recherche_score_minimum'       => lire_config('basile/recherche_score_minimum', 1),
+		'recherche_limite_articles'     => lire_config('basile/recherche_limite_articles', 500),
+		'quota_jour'                    => lire_config('basile/quota_jour', 50),
+		'mode_test'                     => lire_config('basile/mode_test', ''),
 	];
 }
 
-function formulaires_configurer_ccn_chatbot_verifier_dist(): array {
+function formulaires_configurer_basile_verifier_dist(): array {
 	$erreurs = [];
 
-	if (!autoriser('configurer', 'ccn_chatbot')) {
-		$erreurs['message_erreur'] = _T('ccn_chatbot:acces_interdit');
+	if (!autoriser('configurer', 'basile')) {
+		$erreurs['message_erreur'] = _T('basile:acces_interdit');
 	}
 
 	if (!in_array(_request('provider'), ['albert', 'ollama', 'openai', 'anthropic', 'mistral', 'openai_compat'], true)) {
-		$erreurs['provider'] = _T('ccn_chatbot:erreur_provider');
+		$erreurs['provider'] = _T('basile:erreur_provider');
 	}
 
 	$seuil = (float) _request('embedding_seuil');
 	if (_request('embedding_api_url') !== '' && ($seuil <= 0.0 || $seuil > 1.0)) {
-		$erreurs['embedding_seuil'] = _T('ccn_chatbot:erreur_embedding_seuil');
+		$erreurs['embedding_seuil'] = _T('basile:erreur_embedding_seuil');
 	}
 
 	foreach (['api_timeout', 'max_question', 'max_contextes', 'recherche_score_minimum', 'recherche_limite_articles', 'quota_jour'] as $champ) {
 		if ((int) _request($champ) <= 0) {
-			$erreurs[$champ] = _T('ccn_chatbot:erreur_nombre_positif');
+			$erreurs[$champ] = _T('basile:erreur_nombre_positif');
 		}
 	}
 
 	return $erreurs;
 }
 
-function formulaires_configurer_ccn_chatbot_traiter_dist(): array {
-	if (!autoriser('configurer', 'ccn_chatbot')) {
-		return ['message_erreur' => _T('ccn_chatbot:acces_interdit')];
+function formulaires_configurer_basile_traiter_dist(): array {
+	if (!autoriser('configurer', 'basile')) {
+		return ['message_erreur' => _T('basile:acces_interdit')];
 	}
 
 	include_spip('inc/config');
 
 	// Conserver les clés existantes si le champ est laissé vide
-	$ancienne_cle_embedding    = (string) lire_config('ccn_chatbot/embedding_api_key', '');
-	$ancienne_cle_albert       = (string) lire_config('ccn_chatbot/albert_api_key', '');
-	$ancienne_cle_openai       = (string) lire_config('ccn_chatbot/openai_api_key', '');
-	$ancienne_cle_anthropic    = (string) lire_config('ccn_chatbot/anthropic_api_key', '');
-	$ancienne_cle_mistral      = (string) lire_config('ccn_chatbot/mistral_api_key', '');
-	$ancienne_cle_compat       = (string) lire_config('ccn_chatbot/openai_compat_api_key', '');
+	$ancienne_cle_embedding    = (string) lire_config('basile/embedding_api_key', '');
+	$ancienne_cle_albert       = (string) lire_config('basile/albert_api_key', '');
+	$ancienne_cle_openai       = (string) lire_config('basile/openai_api_key', '');
+	$ancienne_cle_anthropic    = (string) lire_config('basile/anthropic_api_key', '');
+	$ancienne_cle_mistral      = (string) lire_config('basile/mistral_api_key', '');
+	$ancienne_cle_compat       = (string) lire_config('basile/openai_compat_api_key', '');
 
 	$nouvelle_cle_embedding = trim((string) _request('embedding_api_key'));
 	$nouvelle_cle_albert    = trim((string) _request('albert_api_key'));
@@ -144,7 +144,7 @@ function formulaires_configurer_ccn_chatbot_traiter_dist(): array {
 		'mode_test'                => _request('mode_test') === 'on' ? 'on' : '',
 	];
 
-	ecrire_config('ccn_chatbot', $config);
+	ecrire_config('basile', $config);
 
-	return ['message_ok' => _T('ccn_chatbot:message_config_ok')];
+	return ['message_ok' => _T('basile:message_config_ok')];
 }

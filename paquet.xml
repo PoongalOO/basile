@@ -1,10 +1,10 @@
 <paquet
-	prefix="ccn_chatbot"
+	prefix="basile"
 	categorie="communication"
-	version="1.4.0"
+	version="1.6.0"
 	etat="test"
 	compatibilite="[4.0.0;5.99.*]"
-	logo="img_pack/ccn-chatbot.svg"
+	logo="img_pack/basile.svg"
 	documentation="README.md"
 	schema="1.3.0"
 >
@@ -13,12 +13,12 @@
 	<auteur>Poongaloo</auteur>
 	<licence>GNU/GPL</licence>
 
-	<pipeline nom="autoriser" inclure="ccn_chatbot_autorisations.php" />
-	<pipeline nom="affichage_final" inclure="ccn_chatbot_pipelines.php" />
-	<pipeline nom="taches_generales_cron" inclure="ccn_chatbot_pipelines.php" />
-	<pipeline nom="post_edition" inclure="ccn_chatbot_pipelines.php" />
-	<pipeline nom="declarer_tables_principales" inclure="base/ccn_chatbot.php" />
-	<pipeline nom="declarer_tables_interfaces" inclure="base/ccn_chatbot.php" />
+	<pipeline nom="autoriser" inclure="basile_autorisations.php" />
+	<pipeline nom="affichage_final" inclure="basile_pipelines.php" />
+	<pipeline nom="taches_generales_cron" inclure="basile_pipelines.php" />
+	<pipeline nom="post_edition" inclure="basile_pipelines.php" />
+	<pipeline nom="declarer_tables_principales" inclure="base/basile.php" />
+	<pipeline nom="declarer_tables_interfaces" inclure="base/basile.php" />
 
-	<menu nom="configurer_ccn_chatbot" titre="ccn_chatbot:menu_configurer" parent="menu_configuration" icone="img_pack/ccn-chatbot.svg" />
+	<menu nom="configurer_basile" titre="basile:menu_configurer" parent="menu_configuration" icone="img_pack/basile.svg" />
 </paquet>

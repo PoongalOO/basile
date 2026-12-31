@@ -4,7 +4,7 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-function ccn_chatbot_embedding_disponible(array $config): bool {
+function basile_embedding_disponible(array $config): bool {
 	return !empty($config['embedding_api_url']) && !empty($config['embedding_model']);
 }
 
@@ -13,7 +13,7 @@ function ccn_chatbot_embedding_disponible(array $config): bool {
  * Le suffixe identifie le format : les anciens vecteurs (un par article) sont ainsi
  * ignorés à la recherche et régénérés à la réindexation.
  */
-function ccn_chatbot_signature_embedding(string $modele): string {
+function basile_signature_embedding(string $modele): string {
 	return $modele . '#passages1';
 }
 
@@ -22,7 +22,7 @@ function ccn_chatbot_signature_embedding(string $modele): string {
  *
  * @return array liste de ['debut' => int, 'longueur' => int, 'texte' => string], en caractères
  */
-function ccn_chatbot_decouper_passages(string $texte, int $taille = 1500, int $recouvrement = 200): array {
+function basile_decouper_passages(string $texte, int $taille = 1500, int $recouvrement = 200): array {
 	$total = mb_strlen($texte, 'UTF-8');
 	$passages = [];
 	$debut = 0;
@@ -65,12 +65,12 @@ function ccn_chatbot_decouper_passages(string $texte, int $taille = 1500, int $r
  * Génère les vecteurs de plusieurs textes via une API compatible OpenAI /v1/embeddings.
  * Retourne un vecteur par texte, dans le même ordre, ou null si un seul manque.
  */
-function ccn_chatbot_generer_embeddings(array $textes, array $config): ?array {
-	if (!$textes || !ccn_chatbot_embedding_disponible($config)) {
+function basile_generer_embeddings(array $textes, array $config): ?array {
+	if (!$textes || !basile_embedding_disponible($config)) {
 		return null;
 	}
 
-	include_spip('inc/ccn_chatbot_ia');
+	include_spip('inc/basile_ia');
 
 	$headers = [];
 	if (!empty($config['embedding_api_key'])) {
@@ -81,7 +81,7 @@ function ccn_chatbot_generer_embeddings(array $textes, array $config): ?array {
 	try {
 		foreach (array_chunk(array_values($textes), 16) as $lot) {
 			$lot = array_map(static fn($texte) => mb_substr(trim($texte), 0, 4000, 'UTF-8'), $lot);
-			$reponse = ccn_chatbot_post_json(
+			$reponse = basile_post_json(
 				$config['embedding_api_url'],
 				['input' => $lot, 'model' => $config['embedding_model']],
 				$headers,
@@ -94,14 +94,14 @@ function ccn_chatbot_generer_embeddings(array $textes, array $config): ?array {
 			}
 			foreach (array_keys($lot) as $rang) {
 				if (empty($recus[$rang]) || !is_array($recus[$rang])) {
-					spip_log('Erreur embedding CCN : vecteur manquant dans la reponse', 'ccn_chatbot.' . _LOG_ERREUR);
+					spip_log('Erreur embedding CCN : vecteur manquant dans la reponse', 'basile.' . _LOG_ERREUR);
 					return null;
 				}
 				$vecteurs[] = $recus[$rang];
 			}
 		}
 	} catch (RuntimeException $e) {
-		spip_log('Erreur embedding CCN : ' . $e->getMessage(), 'ccn_chatbot.' . _LOG_ERREUR);
+		spip_log('Erreur embedding CCN : ' . $e->getMessage(), 'basile.' . _LOG_ERREUR);
 		return null;
 	}
 
@@ -111,22 +111,22 @@ function ccn_chatbot_generer_embeddings(array $textes, array $config): ?array {
 /**
  * Génère et persiste les embeddings des passages d'un article dans l'index.
  */
-function ccn_chatbot_generer_et_stocker_embedding(int $id_article, array $config): bool {
+function basile_generer_et_stocker_embedding(int $id_article, array $config): bool {
 	include_spip('base/abstract_sql');
 
 	$ligne = sql_fetsel(
-		'id_article, titre_index, texte_complet',
-		'spip_ccn_chatbot_index',
+		'id_article, titre_index, texte_complet, hash_contenu',
+		'spip_basile_index',
 		'id_article=' . $id_article
 	);
 	if (!$ligne) {
 		return false;
 	}
 
-	$passages = ccn_chatbot_decouper_passages((string) $ligne['texte_complet']);
+	$passages = basile_decouper_passages((string) $ligne['texte_complet']);
 	// Le titre donne à chaque passage le sujet de son article
 	$titre = mb_substr((string) $ligne['titre_index'], 0, 300, 'UTF-8');
-	$vecteurs = ccn_chatbot_generer_embeddings(
+	$vecteurs = basile_generer_embeddings(
 		array_map(static fn($passage) => $titre . "\n\n" . $passage['texte'], $passages),
 		$config
 	);
@@ -144,19 +144,20 @@ function ccn_chatbot_generer_et_stocker_embedding(int $id_article, array $config
 	}
 
 	return (bool) sql_updateq(
-		'spip_ccn_chatbot_index',
+		'spip_basile_index',
 		[
 			'embedding'        => json_encode($donnees),
-			'modele_embedding' => ccn_chatbot_signature_embedding($config['embedding_model']),
+			'modele_embedding' => basile_signature_embedding($config['embedding_model']),
 		],
-		'id_article=' . $id_article
+		// Ne rien écrire si l'article a changé pendant l'appel
+		['id_article=' . $id_article, 'hash_contenu=' . sql_quote($ligne['hash_contenu'])]
 	);
 }
 
 /**
  * Similarité cosinus entre deux vecteurs de même dimension.
  */
-function ccn_chatbot_cosine_similarite(array $a, array $b): float {
+function basile_cosine_similarite(array $a, array $b): float {
 	$n    = min(count($a), count($b));
 	$dot  = $normA = $normB = 0.0;
 	for ($i = 0; $i < $n; $i++) {
@@ -175,13 +176,13 @@ function ccn_chatbot_cosine_similarite(array $a, array $b): float {
  * les $limite meilleurs au-dessus du seuil, avec au plus 3 passages par article.
  * Retourne un tableau vide si aucun résultat ou si l'embedding échoue.
  */
-function ccn_chatbot_chercher_par_vecteur(string $question, int $limite, array $config): array {
+function basile_chercher_par_vecteur(string $question, int $limite, array $config): array {
 	include_spip('base/abstract_sql');
 	include_spip('inc/filtres');
 	include_spip('inc/texte');
-	include_spip('inc/ccn_chatbot_contextes');
+	include_spip('inc/basile_contextes');
 
-	$vecteurs = ccn_chatbot_generer_embeddings([$question], $config);
+	$vecteurs = basile_generer_embeddings([$question], $config);
 	if (!$vecteurs) {
 		return [];
 	}
@@ -189,24 +190,24 @@ function ccn_chatbot_chercher_par_vecteur(string $question, int $limite, array $
 	$seuil  = max(0.0, min(1.0, (float) ($config['embedding_seuil'] ?? 0.3)));
 	$where = [
 		'embedding IS NOT NULL',
-		'modele_embedding=' . sql_quote(ccn_chatbot_signature_embedding($config['embedding_model'])),
+		'modele_embedding=' . sql_quote(basile_signature_embedding($config['embedding_model'])),
 	];
 
 	// Filtre par rubriques CCN si configuré
-	$id_rubriques = ccn_chatbot_liste_ids((string) ($config['id_rubriques'] ?? ''));
+	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
 	if ($id_rubriques) {
-		$where[] = sql_in('id_rubrique', ccn_chatbot_rubriques_avec_descendantes($id_rubriques));
+		$where[] = sql_in('id_rubrique', basile_rubriques_avec_descendantes($id_rubriques));
 	}
 
 	// Lecture ligne à ligne : seuls les scores restent en mémoire
 	$scores = [];
-	$res = sql_select('id_article, embedding', 'spip_ccn_chatbot_index', $where);
+	$res = sql_select('id_article, embedding', 'spip_basile_index', $where);
 	while ($res && ($ligne = sql_fetch($res))) {
 		foreach ((array) json_decode((string) $ligne['embedding'], true) as $passage) {
 			if (!is_array($passage) || !is_array($passage['e'] ?? null)) {
 				continue;
 			}
-			$sim = ccn_chatbot_cosine_similarite($vecteurs[0], $passage['e']);
+			$sim = basile_cosine_similarite($vecteurs[0], $passage['e']);
 			if ($sim >= $seuil) {
 				$scores[] = [
 					'sim' => $sim,
@@ -218,13 +219,13 @@ function ccn_chatbot_chercher_par_vecteur(string $question, int $limite, array $
 		}
 	}
 
-	$scores = ccn_chatbot_meilleurs_passages($scores, max(1, $limite));
+	$scores = basile_meilleurs_passages($scores, max(1, $limite), 3, 'basile_article_visible');
 	if (!$scores) {
 		return [];
 	}
 
 	$ids = array_values(array_unique(array_column($scores, 'id_article')));
-	$index = ccn_chatbot_lire_index_articles($ids);
+	$index = basile_lire_index_articles($ids);
 	$articles = [];
 	$lignes = sql_allfetsel(
 		'id_article, id_rubrique, titre',
@@ -258,14 +259,19 @@ function ccn_chatbot_chercher_par_vecteur(string $question, int $limite, array $
 
 /**
  * Garde les meilleurs passages sans laisser un seul long article occuper toute la place.
+ * $visible, si fourni, reçoit un id_article et écarte ceux que la personne ne peut pas lire.
  */
-function ccn_chatbot_meilleurs_passages(array $scores, int $limite, int $max_par_article = 3): array {
+function basile_meilleurs_passages(array $scores, int $limite, int $max_par_article = 3, ?callable $visible = null): array {
 	usort($scores, static fn($a, $b) => $b['sim'] <=> $a['sim']);
 
 	$retenus = [];
 	$par_article = [];
+	$visibles = [];
 	foreach ($scores as $score) {
 		$id = $score['id_article'];
+		if ($visible && !($visibles[$id] ??= $visible($id))) {
+			continue;
+		}
 		if (($par_article[$id] ?? 0) >= $max_par_article) {
 			continue;
 		}

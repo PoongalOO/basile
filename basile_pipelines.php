@@ -9,35 +9,38 @@ if (!defined('_ECRIRE_INC_VERSION')) {
  * Tout passe par affichage_final, exécuté à chaque requête : #INSERT_HEAD est mis en
  * cache avec la page, donc partagé entre visiteurs autorisés et non autorisés.
  */
-function ccn_chatbot_affichage_final($flux) {
+function basile_affichage_final($flux) {
 	include_spip('inc/autoriser');
 
-	if (ccn_chatbot_est_espace_prive()) {
+	if (basile_est_espace_prive()) {
 		return $flux;
 	}
 
-	if (!autoriser('utiliser', 'ccnchatbot')) {
+	if (!autoriser('utiliser', 'basile')) {
 		return $flux;
 	}
 
-	if (stripos($flux, '</body>') === false || stripos($flux, 'id="ccn-chatbot"') !== false) {
+	if (stripos($flux, '</body>') === false || stripos($flux, 'id="basile"') !== false) {
 		return $flux;
 	}
 
-	$widget = recuperer_fond('inclure/ccn_chatbot_widget');
+	include_spip('inc/config');
+	$widget = recuperer_fond('inclure/basile_widget', [
+		'max_question' => max(1, (int) lire_config('basile/max_question', 1000)),
+	]);
 
-	return str_ireplace('</body>', ccn_chatbot_assets() . $widget . '</body>', $flux);
+	return str_ireplace('</body>', basile_assets() . $widget . '</body>', $flux);
 }
 
-function ccn_chatbot_assets(): string {
+function basile_assets(): string {
 	include_spip('inc/filtres');
 	$assets = '';
 
-	$css = find_in_path('css/ccn_chatbot.css');
+	$css = find_in_path('css/basile.css');
 	if ($css) {
 		$assets .= '<link rel="stylesheet" href="' . timestamp($css) . '" />';
 	}
-	$js = find_in_path('javascript/ccn_chatbot.js');
+	$js = find_in_path('javascript/basile.js');
 	if ($js) {
 		$assets .= '<script src="' . timestamp($js) . '" defer></script>';
 	}
@@ -49,7 +52,7 @@ function ccn_chatbot_assets(): string {
  * Réindexation automatique d'un article après chaque modification publiée.
  * Retire de l'index les articles dépubliés ou hors périmètre CCN.
  */
-function ccn_chatbot_post_edition($flux) {
+function basile_post_edition($flux) {
 	$table = $flux['args']['table'] ?? '';
 	if ($table !== 'spip_articles') {
 		return $flux;
@@ -60,15 +63,15 @@ function ccn_chatbot_post_edition($flux) {
 		return $flux;
 	}
 
-	include_spip('inc/ccn_chatbot');
-	include_spip('inc/ccn_chatbot_index');
+	include_spip('inc/basile');
+	include_spip('inc/basile_index');
 
-	ccn_chatbot_reindexer_article_par_id($id_article, ccn_chatbot_config());
+	basile_reindexer_article_par_id($id_article, basile_config());
 
 	return $flux;
 }
 
-function ccn_chatbot_est_espace_prive(): bool {
+function basile_est_espace_prive(): bool {
 	if (function_exists('test_espace_prive') && test_espace_prive()) {
 		return true;
 	}
@@ -81,8 +84,9 @@ function ccn_chatbot_est_espace_prive(): bool {
 	return $uri !== '' && strpos($uri, '/ecrire/') !== false;
 }
 
-function ccn_chatbot_taches_generales_cron($taches) {
-	$taches['ccn_chatbot_purger_logs'] = 24 * 3600;
+function basile_taches_generales_cron($taches) {
+	$taches['basile_purger_logs'] = 24 * 3600;
+	$taches['basile_embeddings'] = 3600;
 
 	return $taches;
 }
