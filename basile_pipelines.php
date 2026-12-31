@@ -86,6 +86,7 @@ function basile_est_espace_prive(): bool {
 
 function basile_taches_generales_cron($taches) {
 	$taches['basile_purger_logs'] = 24 * 3600;
+	$taches['basile_embeddings'] = 3600;
 
 	return $taches;
 }

@@ -31,7 +31,7 @@ $GLOBALS[$GLOBALS['idx_lang']] = [
 	'erreur_embedding_seuil' => 'Le seuil doit etre entre 0 et 1 (ex. 0.3).',
 	'explication_embedding' => 'Laisser vide pour desactiver la recherche vectorielle et utiliser la recherche par mots-cles. Exemple pour Albert : URL = https://albert.api.etalab.gouv.fr/v1/embeddings, modele = BAAI/bge-m3.',
 	'index_ok' => '@total@ articles traites : @ajoutes@ ajoutes, @modifies@ mis a jour, @supprimes@ supprimes, @inchanges@ inchanges.',
-	'index_ok_embeddings' => '@n@ embeddings generes.',
+	'index_ok_embeddings' => 'Embeddings a calculer en tache de fond : @n@. Rechargez la page pour suivre l\'avancement.',
 	'index_stats' => '@total_index@ / @total_ccn@ articles CCN indexes.',
 	'index_stats_embedding' => '@total_avec_embedding@/@total_index@ embeddings (@modele_embedding@)',
 	'label_embedding_api_key' => 'Cle API des embeddings',

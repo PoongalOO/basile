@@ -144,7 +144,15 @@ Exemples pour d'autres fournisseurs :
 
 Laisser l'URL vide désactive la recherche vectorielle : le plugin utilise alors la recherche par mots-clés.
 
-Après avoir configuré les embeddings, cliquer **Réindexer maintenant** pour générer les vecteurs de tous les articles. Les nouveaux articles et modifications sont vectorisés automatiquement.
+Après avoir configuré les embeddings, cliquer **Réindexer maintenant** pour lancer le calcul des vecteurs de tous les articles. Les nouveaux articles et modifications sont vectorisés automatiquement.
+
+Le calcul se fait en tâche de fond, par lots de 10 secondes, grâce à la file de tâches de SPIP. Celle-ci avance avec les visites du site. Après 3 échecs consécutifs, le calcul s'arrête, puis reprend dans l'heure. Pour changer la durée des lots, dans `config/mes_options.php` :
+
+```php
+define('_BASILE_EMBEDDINGS_SECONDES', 5);
+```
+
+Tant que son vecteur n'est pas calculé, un article n'est pas trouvé par la recherche vectorielle.
 
 ### Périmètre documentaire
 
@@ -172,7 +180,7 @@ Par défaut, le widget est visible pour les webmestres et les administrateurs. P
 L'index documentaire est maintenu automatiquement :
 
 - **Lors d'une modification** : le pipeline `post_edition` détecte chaque enregistrement d'article et met à jour ou supprime l'entrée d'index (publication, dépublication, suppression, hors périmètre)
-- **À la demande** : le bouton `Réindexer maintenant` reconstruit l'index complet, supprime les entrées obsolètes, et génère les embeddings manquants
+- **À la demande** : le bouton `Réindexer maintenant` reconstruit l'index complet, supprime les entrées obsolètes, et programme le calcul des embeddings manquants
 
 Le formulaire d'administration affiche en temps réel :
 
@@ -276,6 +284,11 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 ---
 
 ## Changelog
+
+### 1.6.0
+- Embeddings calculés en tâche de fond : enregistrer un article ou réindexer n'attend plus l'API
+- Reprise automatique toutes les heures des embeddings manquants
+- Un embedding calculé pendant la modification d'un article n'est plus enregistré
 
 ### 1.5.0
 - Préfixe technique `basile`, à la place de `ccn_chatbot`

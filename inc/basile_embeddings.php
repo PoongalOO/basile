@@ -115,7 +115,7 @@ function basile_generer_et_stocker_embedding(int $id_article, array $config): bo
 	include_spip('base/abstract_sql');
 
 	$ligne = sql_fetsel(
-		'id_article, titre_index, texte_complet',
+		'id_article, titre_index, texte_complet, hash_contenu',
 		'spip_basile_index',
 		'id_article=' . $id_article
 	);
@@ -149,7 +149,8 @@ function basile_generer_et_stocker_embedding(int $id_article, array $config): bo
 			'embedding'        => json_encode($donnees),
 			'modele_embedding' => basile_signature_embedding($config['embedding_model']),
 		],
-		'id_article=' . $id_article
+		// Ne rien écrire si l'article a changé pendant l'appel
+		['id_article=' . $id_article, 'hash_contenu=' . sql_quote($ligne['hash_contenu'])]
 	);
 }
 

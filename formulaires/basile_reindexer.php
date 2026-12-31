@@ -66,8 +66,8 @@ function formulaires_basile_reindexer_traiter_dist(): array {
 	}
 
 	$msg = _T('basile:index_ok', $resultat);
-	if (!empty($resultat['embeddings_generes'])) {
-		$msg .= ' ' . _T('basile:index_ok_embeddings', ['n' => $resultat['embeddings_generes']]);
+	if (!empty($resultat['embeddings_a_generer'])) {
+		$msg .= ' ' . _T('basile:index_ok_embeddings', ['n' => $resultat['embeddings_a_generer']]);
 	}
 
 	return ['message_ok' => $msg];

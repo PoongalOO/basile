@@ -4,6 +4,11 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
+// Durée d'un lot de calcul d'embeddings, modifiable dans config/mes_options.php
+if (!defined('_BASILE_EMBEDDINGS_SECONDES')) {
+	define('_BASILE_EMBEDDINGS_SECONDES', 10);
+}
+
 /**
  * Réindexe tous les articles publiés dans les rubriques CCN configurées.
  * Supprime les entrées obsolètes (articles hors périmètre ou dépubliés).
@@ -67,27 +72,7 @@ function basile_reindexer_tout(array $config): array {
 		$supprimes = count($ids_obsoletes);
 	}
 
-	// Générer les embeddings pour les articles qui en ont besoin (nouveaux, modifiés, ou modèle changé)
-	$embeddings_generes = 0;
-	if (!empty($config['embedding_api_url']) && !empty($config['embedding_model'])) {
-		include_spip('inc/basile_embeddings');
-		$modele_emb = basile_signature_embedding($config['embedding_model']);
-		if ($ids_ccn) {
-			$rows_need_emb = sql_allfetsel(
-				'id_article',
-				'spip_basile_index',
-				[
-					sql_in('id_article', $ids_ccn),
-					'(modele_embedding!=' . sql_quote($modele_emb) . ' OR embedding IS NULL)',
-				]
-			);
-			foreach ($rows_need_emb as $row) {
-				if (basile_generer_et_stocker_embedding((int) $row['id_article'], $config)) {
-					$embeddings_generes++;
-				}
-			}
-		}
-	}
+	$embeddings_a_generer = basile_planifier_embeddings($config);
 
 	return [
 		'total'              => count($articles),
@@ -95,7 +80,7 @@ function basile_reindexer_tout(array $config): array {
 		'modifies'           => $modifies,
 		'supprimes'          => $supprimes,
 		'inchanges'          => count($articles) - $ajoutes - $modifies,
-		'embeddings_generes' => $embeddings_generes,
+		'embeddings_a_generer' => $embeddings_a_generer,
 	];
 }
 
@@ -184,12 +169,88 @@ function basile_reindexer_article_par_id(int $id_article, array $config): void {
 
 	basile_indexer_articles([$article]);
 
-	// Générer/mettre à jour l'embedding si configuré
-	if (!empty($config['embedding_api_url']) && !empty($config['embedding_model'])) {
-		include_spip('inc/basile_embeddings');
-		$signature = sql_getfetsel('modele_embedding', 'spip_basile_index', 'id_article=' . $id_article);
-		if ($signature !== basile_signature_embedding($config['embedding_model'])) {
-			basile_generer_et_stocker_embedding($id_article, $config);
-		}
+	basile_planifier_embeddings($config);
+}
+
+/**
+ * Condition SQL des articles indexés dont l'embedding manque ou n'est plus à jour.
+ */
+function basile_where_embeddings_manquants(array $config): array {
+	include_spip('inc/basile_embeddings');
+
+	return [
+		"texte_complet!=''",
+		'(embedding IS NULL OR modele_embedding!=' . sql_quote(basile_signature_embedding($config['embedding_model'])) . ')',
+	];
+}
+
+/**
+ * Programme en tâche de fond le calcul des embeddings manquants.
+ * Retourne le nombre d'articles concernés.
+ */
+function basile_planifier_embeddings(array $config): int {
+	include_spip('base/abstract_sql');
+	include_spip('inc/basile_contextes');
+	include_spip('inc/basile_embeddings');
+
+	if (!basile_embedding_disponible($config) || !basile_table_index_disponible()) {
+		return 0;
 	}
+
+	$nb = (int) sql_countsel('spip_basile_index', basile_where_embeddings_manquants($config));
+	if ($nb) {
+		basile_programmer_lot(0, 0);
+	}
+
+	return $nb;
+}
+
+function basile_programmer_lot(int $apres, int $echecs): void {
+	// Avec une date explicite, SPIP ne cherche les doublons que parmi les tâches en attente :
+	// une modification faite pendant un calcul est donc bien reprogrammée
+	job_queue_add(
+		'basile_calculer_embeddings',
+		'Basile : calcul des embeddings',
+		[$apres, $echecs],
+		'inc/basile_index',
+		true,
+		time()
+	);
+}
+
+/**
+ * Tâche de fond : calcule les embeddings manquants pendant quelques secondes, puis programme la suite.
+ * S'arrête après 3 échecs consécutifs ; la tâche horaire reprendra.
+ *
+ * @param int $apres  Reprendre après cet id_article
+ * @param int $echecs Échecs consécutifs du lot précédent
+ */
+function basile_calculer_embeddings(int $apres = 0, int $echecs = 0): void {
+	include_spip('base/abstract_sql');
+	include_spip('inc/basile');
+	include_spip('inc/basile_embeddings');
+
+	$config = basile_config();
+	if (!basile_embedding_disponible($config)) {
+		return;
+	}
+
+	$fin = time() + (int) _BASILE_EMBEDDINGS_SECONDES;
+	do {
+		$where = basile_where_embeddings_manquants($config);
+		$where[] = 'id_article>' . $apres;
+		$id_article = (int) sql_getfetsel('id_article', 'spip_basile_index', $where, '', 'id_article', '0,1');
+		if (!$id_article) {
+			return;
+		}
+
+		$echecs = basile_generer_et_stocker_embedding($id_article, $config) ? 0 : $echecs + 1;
+		if ($echecs >= 3) {
+			spip_log('Calcul des embeddings interrompu apres 3 echecs consecutifs', 'basile.' . _LOG_ERREUR);
+			return;
+		}
+		$apres = $id_article;
+	} while (time() < $fin);
+
+	basile_programmer_lot($apres, $echecs);
 }
