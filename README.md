@@ -40,3 +40,7 @@ composer test
 ## Documentation
 
 Configuration détaillée, architecture et historique des versions : [CONTRIB.md](CONTRIB.md).
+
+## Licence
+
+GPL 3.0 ou ultérieure : voir [LICENSE](LICENSE).
