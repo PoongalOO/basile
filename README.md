@@ -22,7 +22,7 @@ Prérequis : SPIP 4.0, PHP 8.0, extensions `mbstring` et `curl`.
 1. Installer le plugin : `git clone https://github.com/PoongalOO/basile plugins/auto/basile`
 2. L'activer dans la gestion des plugins.
 3. Le configurer dans `ecrire/?exec=configurer_basile` (réservé aux webmestres).
-4. Cliquer sur « Reindexer maintenant ».
+4. Cliquer sur « Réindexer maintenant ».
 
 ## Accès et données
 

@@ -41,7 +41,7 @@ Pour une API compatible OpenAI qui n'utilise pas de clé, saisissez une valeur q
 
 {{Délimiter la documentation.}} Indiquez les numéros des rubriques à utiliser, séparés par des virgules. Leurs sous-rubriques sont comprises. Si le champ est vide, Basile utilise tous les articles publiés du site.
 
-{{Indexer les articles.}} Enregistrez, puis cliquez sur {{« Reindexer maintenant »}}. Ensuite, l'index suit tout seul les modifications des articles.
+{{Indexer les articles.}} Enregistrez, puis cliquez sur {{« Réindexer maintenant »}}. Ensuite, l'index suit tout seul les modifications des articles.
 
 {{Vérifier sans appeler l'IA.}} Cochez {{« Mode test sans appel IA »}} : Basile affiche seulement les titres des articles qu'il aurait utilisés. C'est un bon moyen de contrôler les rubriques choisies.
 
@@ -70,7 +70,7 @@ La {{recherche vectorielle}}, facultative, compare plutôt le sens de la questio
 |Mistral AI|`https://api.mistral.ai/v1/embeddings`|`mistral-embed`|
 |Ollama|`http://localhost:11434/v1/embeddings`|`nomic-embed-text`|
 
-Cliquez ensuite sur {{« Reindexer maintenant »}}. Le calcul se fait en tâche de fond, au fil des visites du site. Rechargez la page de configuration pour suivre son avancement. Si cette recherche ne trouve rien, Basile revient à la recherche par mots.
+Cliquez ensuite sur {{« Réindexer maintenant »}}. Le calcul se fait en tâche de fond, au fil des visites du site. Rechargez la page de configuration pour suivre son avancement. Si cette recherche ne trouve rien, Basile revient à la recherche par mots.
 
 {{{Données et confidentialité}}}
 
