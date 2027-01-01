@@ -15,11 +15,30 @@ function basile_appeler_ia(string $question, array $contextes, array $config): s
 	}
 }
 
+/**
+ * Nom du site en texte brut, pour situer l'assistant. Vide s'il n'est pas défini.
+ */
+function basile_nom_site(): string {
+	$nom = trim((string) ($GLOBALS['meta']['nom_site'] ?? ''));
+	if ($nom === '') {
+		return '';
+	}
+
+	include_spip('inc/texte');
+
+	// textebrut() laisse des entités comme &amp;
+	$nom = html_entity_decode(textebrut(typo($nom)), ENT_QUOTES, 'UTF-8');
+
+	return trim(preg_replace('/\s+/u', ' ', $nom));
+}
+
 function basile_prompt_systeme(): string {
-	return "Tu es Basile, l'assistant IA interne du projet CCN.\n"
+	$nom_site = basile_nom_site();
+
+	return "Tu es Basile, l'assistant IA du site" . ($nom_site !== '' ? ' "' . $nom_site . '"' : '') . ".\n"
 		. "Tu dois d'abord chercher la reponse dans les contextes fournis.\n"
 		. "Reponds uniquement avec les informations presentes dans ces contextes.\n"
-		. "Une definition, une equivalence de sigle comme 'CCN = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.\n"
+		. "Une definition, une equivalence de sigle comme 'ABC = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.\n"
 		. "Ne refuse que si aucun contexte fourni ne contient d'element utile pour la question.\n"
 		. "Si tu dois refuser, reponds exactement : \""
 		. basile_reponse_refus()
@@ -36,7 +55,7 @@ function basile_prompt_utilisateur(string $question, array $contextes): string {
 			. $contexte['extrait'];
 	}
 
-	return "Contextes CCN disponibles :\n" . implode("\n\n", $blocs) . "\n\n"
+	return "Contextes disponibles :\n" . implode("\n\n", $blocs) . "\n\n"
 		. "Question utilisateur :\n" . $question . "\n\n"
 		. "Consigne : reponds a la question en extrayant la reponse des contextes ci-dessus. Pour une question sur la signification d'un sigle, utilise les equivalences presentes dans le contexte.";
 }
@@ -146,14 +165,14 @@ function basile_appeler_ollama(string $question, array $contextes, array $config
 function basile_post_json(string $url, array $payload, array $headers = [], int $timeout = 20): array {
 	$datas = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
 	if ($datas === false) {
-		spip_log('Erreur encodage JSON chatbot CCN : ' . json_last_error_msg(), 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur encodage JSON Basile : ' . json_last_error_msg(), 'basile.' . _LOG_ERREUR);
 		throw new RuntimeException(_T('basile:erreur_api'));
 	}
 
 	$headers['Content-Type'] = 'application/json';
 	$reponse = basile_envoyer_post($url, $datas, $headers, max(1, $timeout));
 	if (!is_array($reponse)) {
-		spip_log('Erreur HTTP IA chatbot CCN : service injoignable ' . $url, 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur HTTP IA Basile : service injoignable ' . $url, 'basile.' . _LOG_ERREUR);
 		throw new RuntimeException(_T('basile:erreur_api_indisponible'));
 	}
 
@@ -161,12 +180,12 @@ function basile_post_json(string $url, array $payload, array $headers = [], int 
 	$page   = (string) ($reponse['page'] ?? '');
 
 	if ($status === 0) {
-		spip_log('Erreur HTTP IA chatbot CCN : statut 0 depuis ' . $url, 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur HTTP IA Basile : statut 0 depuis ' . $url, 'basile.' . _LOG_ERREUR);
 		throw new RuntimeException(_T('basile:erreur_api_indisponible'));
 	}
 
 	if ($status >= 300) {
-		spip_log('Erreur HTTP IA chatbot CCN : statut ' . $status . ' ; corps : ' . substr($page, 0, 500), 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur HTTP IA Basile : statut ' . $status . ' ; corps : ' . substr($page, 0, 500), 'basile.' . _LOG_ERREUR);
 		if (in_array($status, [401, 403], true)) {
 			throw new RuntimeException(_T('basile:erreur_api_auth'));
 		}
@@ -174,7 +193,7 @@ function basile_post_json(string $url, array $payload, array $headers = [], int 
 	}
 
 	if ($page === '') {
-		spip_log('Erreur HTTP IA chatbot CCN : reponse vide depuis ' . $url, 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur HTTP IA Basile : reponse vide depuis ' . $url, 'basile.' . _LOG_ERREUR);
 		throw new RuntimeException(_T('basile:erreur_api'));
 	}
 
@@ -229,7 +248,7 @@ function basile_envoyer_post(string $url, string $datas, array $headers, int $ti
 
 	$page = curl_exec($curl);
 	if ($page === false) {
-		spip_log('Erreur cURL chatbot CCN : ' . curl_error($curl), 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur cURL Basile : ' . curl_error($curl), 'basile.' . _LOG_ERREUR);
 		return false;
 	}
 

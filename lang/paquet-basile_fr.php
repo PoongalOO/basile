@@ -5,7 +5,7 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 }
 
 $GLOBALS[$GLOBALS['idx_lang']] = [
-	'basile_description' => 'Assistant IA documentaire limite au contexte CCN, avec droits SPIP, RAG simple et connecteurs Albert/Ollama.',
+	'basile_description' => 'Assistant IA documentaire limité aux articles publiés du site. Il respecte les droits SPIP et fonctionne avec Albert, OpenAI, Anthropic, Mistral, Ollama ou une API compatible OpenAI.',
 	'basile_nom' => 'Basile',
-	'basile_slogan' => 'L\'assistant IA qui répond à partir de la documentation CCN',
+	'basile_slogan' => 'L\'assistant IA qui répond à partir de vos articles',
 ];

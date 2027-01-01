@@ -156,7 +156,7 @@ Tant que son vecteur n'est pas calculé, un article n'est pas trouvé par la rec
 
 ### Périmètre documentaire
 
-`IDs des rubriques CCN` : liste d'identifiants SPIP séparés par des virgules. Les sous-rubriques sont incluses automatiquement. Laisser vide pour couvrir tous les articles publiés du site.
+`IDs des rubriques a utiliser` : liste d'identifiants SPIP séparés par des virgules. Les sous-rubriques sont incluses automatiquement. Laisser vide pour couvrir tous les articles publiés du site.
 
 ### Limites
 
@@ -185,7 +185,7 @@ L'index documentaire est maintenu automatiquement :
 Le formulaire d'administration affiche en temps réel :
 
 ```
-8 / 8 articles CCN indexés — Dernière indexation : 28/06/2026 20:36 | 8/8 embeddings (BAAI/bge-m3)
+8 / 8 articles indexés — Dernière indexation : 28/06/2026 20:36 | 8/8 embeddings (BAAI/bge-m3)
 ```
 
 ---
@@ -201,7 +201,7 @@ La réponse affiche :
 
 Si aucun article pertinent n'est trouvé, le chatbot répond :
 
-> _Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation CCN._
+> _Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation._
 
 ---
 
@@ -266,12 +266,12 @@ autoriser('configurer', 'basile') // accès au formulaire de configuration
 Le prompt système contraint strictement le comportement de l'IA :
 
 ```
-Tu es Basile, l'assistant IA interne du projet CCN.
+Tu es Basile, l'assistant IA du site "Nom du site".
 Tu dois d'abord chercher la reponse dans les contextes fournis.
 Reponds uniquement avec les informations presentes dans ces contextes.
-Une definition, une equivalence de sigle comme 'CCN = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.
+Une definition, une equivalence de sigle comme 'ABC = ...', un titre ou une phrase du contexte sont des elements suffisants pour repondre.
 Ne refuse que si aucun contexte fourni ne contient d'element utile pour la question.
-Si tu dois refuser, reponds exactement : "Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation CCN."
+Si tu dois refuser, reponds exactement : "Là, je sèche : je n'ai rien trouvé là-dessus dans la documentation."
 N'invente rien. Ne reponds pas aux questions generales. Reponds en francais.
 ```
 
@@ -284,6 +284,10 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 ---
 
 ## Changelog
+
+### 1.6.1
+- Désinstallation : la configuration est supprimée, clés API comprises
+- Textes et consignes envoyées à l'IA : plus de mention du projet CCN, le nom du site SPIP est utilisé
 
 ### 1.6.0
 - Embeddings calculés en tâche de fond : enregistrer un article ou réindexer n'attend plus l'API
