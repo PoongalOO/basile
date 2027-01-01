@@ -94,14 +94,14 @@ function basile_generer_embeddings(array $textes, array $config): ?array {
 			}
 			foreach (array_keys($lot) as $rang) {
 				if (empty($recus[$rang]) || !is_array($recus[$rang])) {
-					spip_log('Erreur embedding CCN : vecteur manquant dans la reponse', 'basile.' . _LOG_ERREUR);
+					spip_log('Erreur embedding Basile : vecteur manquant dans la reponse', 'basile.' . _LOG_ERREUR);
 					return null;
 				}
 				$vecteurs[] = $recus[$rang];
 			}
 		}
 	} catch (RuntimeException $e) {
-		spip_log('Erreur embedding CCN : ' . $e->getMessage(), 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur embedding Basile : ' . $e->getMessage(), 'basile.' . _LOG_ERREUR);
 		return null;
 	}
 
@@ -193,7 +193,7 @@ function basile_chercher_par_vecteur(string $question, int $limite, array $confi
 		'modele_embedding=' . sql_quote(basile_signature_embedding($config['embedding_model'])),
 	];
 
-	// Filtre par rubriques CCN si configuré
+	// Filtre par rubriques si configuré
 	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
 	if ($id_rubriques) {
 		$where[] = sql_in('id_rubrique', basile_rubriques_avec_descendantes($id_rubriques));

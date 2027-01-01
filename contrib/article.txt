@@ -1,0 +1,118 @@
+{{{Ce que fait le plugin}}}
+
+Basile ajoute à votre site un assistant auquel on pose des questions en langage courant. Il cherche les passages utiles dans vos articles, puis demande à un service d'IA de rédiger la réponse à partir de ces seuls extraits.
+
+-* Il affiche sous la réponse les {{articles consultés}}, avec leurs liens.
+-* Quand il ne trouve rien, il a pour consigne de le dire plutôt que d'inventer.
+-* Il ne transmet à l'IA, pour répondre, que des articles publiés que la personne connectée a le droit de lire.
+-* Il fonctionne avec Albert API, OpenAI, Anthropic, Mistral AI, Ollama ou toute API compatible avec celle d'OpenAI.
+
+Il convient par exemple à une documentation interne, un règlement ou une base de connaissances. Comme avec toute IA, une réponse peut être inexacte : les liens vers les articles permettent de la vérifier.
+
+<imgCAPTURE1|center>
+
+{{{Installation}}}
+
+Le plugin est déclaré compatible avec SPIP 4.0 et les versions suivantes. Il est encore en test. Il demande PHP 8.0 ou plus, avec l'extension `mbstring`. L'extension `curl` est recommandée : sans elle, le délai maximum des appels à l'IA n'est pas appliqué.
+
+-# Téléchargez [l'archive du dépôt->https://github.com/PoongalOO/basile/archive/refs/heads/main.zip] et décompressez-la.
+-# Renommez le dossier obtenu `basile`, puis copiez-le dans le dossier `plugins/` de votre site.
+-# Activez le plugin dans {{« Configuration > Gestion des plugins »}}.
+
+Il vous faut aussi un accès à un service d'IA : une clé API, ou un serveur Ollama.
+
+{{{Configuration}}}
+
+Ouvrez {{« Configuration > Basile »}}. Cette page est réservée aux webmestres.
+
+<imgCAPTURE2|center>
+
+{{Choisir le service d'IA.}} Sélectionnez un fournisseur, puis remplissez ses champs :
+
+|{{Fournisseur}}|{{À renseigner}}|
+|Albert API (État français)|URL (préremplie), clé API et modèle|
+|OpenAI|Clé API et modèle|
+|Anthropic|Clé API et modèle|
+|Mistral AI|Clé API et modèle|
+|API compatible OpenAI (LM Studio, vLLM, Groq…)|URL, clé API et modèle|
+|Ollama|URL et modèle|
+
+Pour une API compatible OpenAI qui n'utilise pas de clé, saisissez une valeur quelconque : le champ ne doit pas rester vide.
+
+{{Délimiter la documentation.}} Indiquez les numéros des rubriques à utiliser, séparés par des virgules. Leurs sous-rubriques sont comprises. Si le champ est vide, Basile utilise tous les articles publiés du site.
+
+{{Indexer les articles.}} Enregistrez, puis cliquez sur {{« Reindexer maintenant »}}. Ensuite, l'index suit tout seul les modifications des articles.
+
+{{Vérifier sans appeler l'IA.}} Cochez {{« Mode test sans appel IA »}} : Basile affiche seulement les titres des articles qu'il aurait utilisés. C'est un bon moyen de contrôler les rubriques choisies.
+
+{{{Poser une question}}}
+
+Un bouton flottant apparaît sur les pages publiques du site, mais seulement pour :
+
+-* les administrateurs et administratrices, y compris restreints ;
+-* les auteurs dont le numéro figure dans la configuration.
+
+Les visiteurs anonymes ne le voient pas et ne peuvent pas interroger Basile.
+
+<imgCAPTURE3|center>
+
+Par défaut, chaque personne dispose de 50 questions par jour, de 1 000 caractères au plus. Ces limites se règlent dans la configuration.
+
+{{{Améliorer la recherche avec les embeddings}}}
+
+Sans autre réglage, Basile cherche les mots de la question dans les articles, en donnant plus de poids au titre et au chapeau. Une question formulée avec d'autres mots que ceux de l'article risque donc de ne rien donner.
+
+La {{recherche vectorielle}}, facultative, compare plutôt le sens de la question à celui des passages. Elle utilise un service d'embeddings, à indiquer dans la configuration avec sa clé API :
+
+|{{Service}}|{{URL}}|{{Modèle}}|
+|Albert API|`https://albert.api.etalab.gouv.fr/v1/embeddings`|`BAAI/bge-m3`|
+|OpenAI|`https://api.openai.com/v1/embeddings`|`text-embedding-3-small`|
+|Mistral AI|`https://api.mistral.ai/v1/embeddings`|`mistral-embed`|
+|Ollama|`http://localhost:11434/v1/embeddings`|`nomic-embed-text`|
+
+Cliquez ensuite sur {{« Reindexer maintenant »}}. Le calcul se fait en tâche de fond, au fil des visites du site. Rechargez la page de configuration pour suivre son avancement. Si cette recherche ne trouve rien, Basile revient à la recherche par mots.
+
+{{{Données et confidentialité}}}
+
+-* {{Questions}} : chaque question est envoyée au service d'IA choisi, avec les extraits d'articles retenus.
+-* {{Articles}} : si vous activez la recherche vectorielle, le texte de tous les articles publiés des rubriques choisies est envoyé au service d'embeddings, y compris celui des articles en accès restreint. Les questions lui sont envoyées aussi, même en mode test.
+-* {{Tout garder chez soi}} : utilisez Ollama sur votre serveur pour les réponses et, si vous les activez, pour les embeddings.
+-* {{Journal}} : les questions et les réponses sont enregistrées dans la base avec leur auteur, puis supprimées après 90 jours. Pensez à en informer les personnes concernées.
+-* {{Clés API}} : elles sont enregistrées en clair dans la base. Protégez vos sauvegardes.
+
+Pour changer la durée de conservation du journal, ajoutez dans `config/mes_options.php` :
+
+<cadre>
+define('_BASILE_LOGS_JOURS', 30);
+</cadre>
+
+{{{Adapter les textes à votre site}}}
+
+Pour changer par exemple le message d'accueil et la réponse donnée quand Basile ne trouve rien, créez le fichier `squelettes/lang/basile_fr.php` :
+
+<cadre>
+<?php
+
+if (!defined('_ECRIRE_INC_VERSION')) {
+	return;
+}
+
+$GLOBALS[$GLOBALS['idx_lang']] = [
+	'message_accueil' => 'Bonjour, je suis Basile. Que voulez-vous savoir ?',
+	'reponse_refus' => 'Je n\'ai rien trouvé là-dessus dans la documentation.',
+];
+</cadre>
+
+Les autres textes du plugin se remplacent de la même façon. Les consignes envoyées à l'IA, elles, ne sont pas réglables : elles indiquent le nom de votre site et demandent de répondre en français.
+
+{{{Désinstallation}}}
+
+La désinstallation supprime l'index, le journal et la configuration, clés API comprises. La simple désactivation conserve tout.
+
+{{{Références et liens}}}
+
+-* [Code source->https://github.com/PoongalOO/basile]
+-* [Signaler un problème->https://github.com/PoongalOO/basile/issues]
+-* [Documentation détaillée et journal des modifications->https://github.com/PoongalOO/basile/blob/main/CONTRIB.md]
+
+Le plugin est distribué sous licence GNU/GPL v3.

@@ -1,6 +1,6 @@
 {
   "name": "poongaloo/basile",
-  "description": "Plugin SPIP Basile : assistant documentaire IA limite au contexte CCN.",
+  "description": "Plugin SPIP Basile : assistant documentaire IA limite aux articles du site.",
   "type": "spip-plugin",
   "license": "GPL-3.0-or-later",
   "authors": [

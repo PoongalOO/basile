@@ -10,7 +10,7 @@ if (!defined('_BASILE_EMBEDDINGS_SECONDES')) {
 }
 
 /**
- * Réindexe tous les articles publiés dans les rubriques CCN configurées.
+ * Réindexe tous les articles publiés dans les rubriques configurées.
  * Supprime les entrées obsolètes (articles hors périmètre ou dépubliés).
  * Retourne les statistiques de l'opération.
  */
@@ -156,7 +156,7 @@ function basile_reindexer_article_par_id(int $id_article, array $config): void {
 		return;
 	}
 
-	// Vérifier que l'article est dans le périmètre CCN
+	// Vérifier que l'article est dans le périmètre
 	$id_rubriques = basile_liste_ids((string) ($config['id_rubriques'] ?? ''));
 	if ($id_rubriques) {
 		$rubriques_ccn = basile_rubriques_avec_descendantes($id_rubriques);

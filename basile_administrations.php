@@ -17,5 +17,7 @@ function basile_upgrade(string $nom_meta_base_version, string $version_cible): v
 function basile_vider_tables(string $nom_meta_base_version): void {
 	sql_drop_table('spip_basile_index');
 	sql_drop_table('spip_basile_logs');
+	// La configuration contient les clés API en clair : ne pas la laisser dans spip_meta
+	effacer_meta('basile');
 	effacer_meta($nom_meta_base_version);
 }

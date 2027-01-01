@@ -50,7 +50,7 @@ function basile_assets(): string {
 
 /**
  * Réindexation automatique d'un article après chaque modification publiée.
- * Retire de l'index les articles dépubliés ou hors périmètre CCN.
+ * Retire de l'index les articles dépubliés ou hors périmètre.
  */
 function basile_post_edition($flux) {
 	$table = $flux['args']['table'] ?? '';

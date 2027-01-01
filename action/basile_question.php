@@ -39,7 +39,7 @@ function action_basile_question_dist(): void {
 		http_response_code(500);
 		echo json_encode(['erreur' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
 	} catch (Throwable $e) {
-		spip_log('Erreur inattendue chatbot CCN : ' . $e->getMessage(), 'basile.' . _LOG_ERREUR);
+		spip_log('Erreur inattendue Basile : ' . $e->getMessage(), 'basile.' . _LOG_ERREUR);
 		http_response_code(500);
 		echo json_encode(['erreur' => _T('basile:erreur_generique')], JSON_UNESCAPED_UNICODE);
 	}
