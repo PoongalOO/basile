@@ -36,7 +36,7 @@ Le chatbot répond uniquement à partir des articles publiés dans les rubriques
 ### Interface
 
 - Widget FAB (bouton flottant) injecté en pied de page pour les auteurs autorisés
-- Réponses affichées en texte brut
+- Réponses affichées en texte, avec le gras et les titres Markdown mis en forme ; le HTML n'est jamais interprété
 - Affichage des sources utilisées (titre et lien vers les articles retenus)
 - Journalisation de chaque échange (question, réponse, fournisseur, statut), supprimée automatiquement après 90 jours
 
@@ -156,7 +156,7 @@ Tant que son vecteur n'est pas calculé, un article n'est pas trouvé par la rec
 
 ### Périmètre documentaire
 
-`IDs des rubriques a utiliser` : liste d'identifiants SPIP séparés par des virgules. Les sous-rubriques sont incluses automatiquement. Laisser vide pour couvrir tous les articles publiés du site.
+`IDs des rubriques à utiliser` : liste d'identifiants SPIP séparés par des virgules. Les sous-rubriques sont incluses automatiquement. Laisser vide pour couvrir tous les articles publiés du site.
 
 ### Limites
 
@@ -284,6 +284,10 @@ Activer `Mode test sans appel IA` dans la configuration pour valider la chaîne 
 ---
 
 ## Changelog
+
+### 1.6.2
+- Widget : gras et titres Markdown des réponses mis en forme, texte aligné à gauche quel que soit le squelette
+- Configuration : accents rétablis dans les libellés, icône affichée dans le menu
 
 ### 1.6.1
 - Désinstallation : la configuration est supprimée, clés API comprises

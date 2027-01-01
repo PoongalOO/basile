@@ -1,8 +1,28 @@
 (function () {
+  // Les IA répondent souvent en Markdown : afficher le gras et les titres en <strong>.
+  // Seuls des nœuds texte sont créés, le HTML éventuel de la réponse n'est jamais interprété.
+  function appendTexteFormate(element, text) {
+    var motif = /^#{1,6}[ \t]+(.+)$|\*\*(?=\S)([^\n]*?\S)\*\*/gm;
+    var position = 0;
+    var trouve;
+    while ((trouve = motif.exec(text)) !== null) {
+      element.appendChild(document.createTextNode(text.slice(position, trouve.index)));
+      var gras = document.createElement('strong');
+      gras.textContent = trouve[1] ? trouve[1].replace(/\*\*/g, '') : trouve[2];
+      element.appendChild(gras);
+      position = motif.lastIndex;
+    }
+    element.appendChild(document.createTextNode(text.slice(position)));
+  }
+
   function appendMessage(container, text, type) {
     var message = document.createElement('p');
     message.className = 'basile__message basile__message--' + type;
-    message.textContent = text;
+    if (type === 'bot') {
+      appendTexteFormate(message, text);
+    } else {
+      message.textContent = text;
+    }
     container.appendChild(message);
     container.scrollTop = container.scrollHeight;
   }

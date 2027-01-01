@@ -1,10 +1,10 @@
 <paquet
 	prefix="basile"
 	categorie="communication"
-	version="1.6.1"
+	version="1.6.2"
 	etat="test"
 	compatibilite="[4.0.0;5.99.*]"
-	logo="img_pack/basile.svg"
+	logo="prive/themes/spip/images/basile-xx.svg"
 	documentation="README.md"
 	schema="1.3.0"
 >
@@ -20,5 +20,5 @@
 	<pipeline nom="declarer_tables_principales" inclure="base/basile.php" />
 	<pipeline nom="declarer_tables_interfaces" inclure="base/basile.php" />
 
-	<menu nom="configurer_basile" titre="basile:menu_configurer" parent="menu_configuration" icone="img_pack/basile.svg" />
+	<menu nom="configurer_basile" titre="basile:menu_configurer" parent="menu_configuration" icone="images/basile-xx.svg" />
 </paquet>
